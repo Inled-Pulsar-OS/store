@@ -56,9 +56,9 @@ inputs:
     required: false
     default: ''
   store-url:
-    description: 'Base URL of the 3pp store'
+    description: 'Base URL of the 3pp store API'
     required: false
-    default: 'https://3pp.inled.es'
+    default: 'https://pulsar-store.pages.dev'
   wait:
     description: 'Wait for the 3pp audit pipeline to finish'
     required: false
@@ -112,7 +112,7 @@ runs:
         node <<'EOF'
         const fs = require('node:fs');
 
-        const storeUrl = (process.env.INPUT_STORE_URL || 'https://3pp.inled.es').replace(/\/$/, '');
+        const storeUrl = (process.env.INPUT_STORE_URL || 'https://pulsar-store.pages.dev').replace(/\/$/, '');
         const token = process.env.INPUT_TOKEN;
         const kind = process.env.INPUT_KIND || 'update';
         const rawRef = process.env.GH_REF_NAME || '';
