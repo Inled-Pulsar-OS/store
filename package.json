@@ -1,12 +1,14 @@
 {
   "name": "pulsar-store",
   "version": "1.0.0",
-  "description": "Unified Storefront, CLI & Security Shield for Apps, GNOME Extensions, Sayri Skills & Plugins",
+  "description": "Official Pulsar OS store: static repo index, website and PR-based publishing",
   "main": "scripts/audit.js",
   "scripts": {
-    "build": "node scripts/build-dist.js",
-    "audit": "node scripts/audit.js",
-    "build-catalog": "node scripts/build-catalog.js"
+    "build": "node scripts/build-index.mjs && node scripts/build-site.mjs",
+    "build-index": "node scripts/build-index.mjs",
+    "build-site": "node scripts/build-site.mjs",
+    "validate": "node scripts/build-index.mjs --check",
+    "audit": "node scripts/audit.js"
   },
   "dependencies": {
     "adm-zip": "^0.5.10",

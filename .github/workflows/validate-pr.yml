@@ -1,0 +1,46 @@
+name: Validate submission
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate manifests and catalog
+        run: |
+          node scripts/build-index.mjs --check
+
+      - name: Show what changed
+        if: always()
+        run: |
+          echo "## Package manifests" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ -d packages ]; then
+            for dir in packages/*/; do
+              id=$(basename "$dir")
+              version=$(node -e "try{const m=require('./$dir/package.json');console.log(m.releases?.[0]?.version||'—')}catch(e){console.log('invalid')}")
+              echo "- \`$id\` v$version" >> "$GITHUB_STEP_SUMMARY"
+            done
+          else
+            echo "No \`packages/\` directory in this pull request." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "The catalog must be regenerated with \`npm run build\` and committed." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain how to fix a stale catalog
+        if: failure()
+        run: |
+          echo "::error title=Catalog out of date::Run 'npm run build' locally and commit index.json, schema/index.json and CATALOG.md."

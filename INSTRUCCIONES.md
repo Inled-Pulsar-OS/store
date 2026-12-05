@@ -1,27 +1,41 @@
 # 📖 Developer Submission & Packaging Guidelines
 
-## 🤖 For AI Agents
-See **[AI_AGENTS_SUBMISSION_GUIDE.md](AI_AGENTS_SUBMISSION_GUIDE.md)** for comprehensive documentation on how AI coding agents can autonomously submit, update, and manage packages via the GitHub Issue-based pipeline.
+## 🤖 For AI agents
 
-## 1. Sayri Skills (`sayri_skill`)
-Package format: `.zip` containing:
-- `SKILL.md`: Frontmatter YAML metadata + prompt instructions.
-- `scripts/`: Executable helper scripts.
+See **[SKILL.md](SKILL.md)** (also served as `/SKILL.md` on the site) for the
+end-to-end procedure: manifests, checksums, PR flow and security model.
+
+## 1. Sayri Skills (`sayri-skill`)
+
+`.zip` containing:
+
+- `SKILL.md`: frontmatter YAML metadata + prompt instructions.
+- `scripts/`: executable helper scripts.
 - `requirements.txt`: Python dependencies.
 
-## 2. Sayri Plugins (`sayri_plugin`)
-Package format: `.zip` containing:
-- `manifest.json`: Plugin manifest declaring capabilities, sandbox level, required secrets, and authorization config.
-- `gateway.py`: Source code daemon executed out-of-process in a `bwrap` sandbox.
+## 2. Sayri Plugins (`sayri-plugin`)
 
-## 3. GNOME Extensions (`gnome_extension`)
-Package format: `.zip` containing:
-- `metadata.json`: Declaring `uuid`, `name`, and `shell-version`.
-- `extension.js`: Standard ESM code compatible with GNOME 45+.
+`.zip` containing:
 
-## 4. Desktop Applications (`app` / `flatpak`)
-Supports **one** of two distribution schemes:
-- **Option A (1 Asset)**: **Flatpak** (`.flatpakref` URL, `.flatpak` binary bundle, or Flathub ID).
-- **Option B (2 Required Assets)**: **Debian Edition** (`.deb`) **AND** **Arch Linux Edition** (`.pkg.tar.zst` / `.pkg.tar.xz` / `.pacman`). *Both native formats must be provided to ensure full compatibility across all Pulsar OS bases.*
+- `manifest.json`: capabilities, sandbox level, required secrets and authorization config.
+- `gateway.py`: daemon executed out-of-process in a `bwrap` sandbox.
 
-⚠️ *Generic .zip archives containing uncompiled source code or loose unpacked binaries are strictly forbidden.*
+## 3. GNOME Extensions (`gnome-extension`)
+
+`.zip` containing:
+
+- `metadata.json`: `uuid`, `name`, `shell-version` (GNOME 45+).
+- `extension.js`: standard ESM code.
+
+## 4. Desktop Applications (`flatpak`, `deb`, `rpm`, `arch`, `appimage`)
+
+One compiled artifact per release:
+
+- **Flatpak** (preferred): a `.flatpak` bundle, or a `.flatpakref` in `metadata.flatpakref_url`.
+- **Native**: `.deb`, `.rpm`, `.pkg.tar.zst` or `.AppImage`.
+
+Generic `.zip` archives of source code are not accepted for desktop apps; use
+`archive` only for payloads that belong in `~/.local/share/<id>`.
+
+Everything is published by pull request: `npm run build`, commit the regenerated
+catalog and open the PR. See [README.md](README.md).

@@ -1,0 +1,46 @@
+{
+  "id": "com.ios-notes.app",
+  "name": "Notes",
+  "summary": "iOS-style Notes app for Linux. Features a clean, minimal interface with folder/tag organization, favorites, search, dark mode, and rich text editing. Built with",
+  "type": "flatpak",
+  "releases": [
+    {
+      "version": "1.1.0",
+      "channel": "stable",
+      "assets": [
+        {
+          "url": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/com.ios-notes.app.deb",
+          "format": "deb",
+          "arch": "x86_64",
+          "size": 76243704,
+          "sha256": "4a77714cde144f310a355b9b4a165f5f2ff2275d5ea5588641c763e938f86792"
+        },
+        {
+          "url": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/com.ios-notes.app.pkg.tar.zst",
+          "format": "arch",
+          "arch": "x86_64",
+          "size": 99099333,
+          "sha256": "89250db29493d64bccd71283c582c9e184fcb05d43663b02668d72548528b8cf"
+        }
+      ]
+    }
+  ],
+  "description": "iOS-style Notes app for Linux. Features a clean, minimal interface with folder/tag organization, favorites, search, dark mode, and rich text editing. Built with Electron.",
+  "developer": "ggg610523-lab",
+  "source": "https://github.com/ggg610523-lab/notes",
+  "icon": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/com.ios-notes.app.png",
+  "metadata": {
+    "shell_versions": [],
+    "sandbox_level": "LEVEL_1_READ_ONLY",
+    "flatpakref_url": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/com.ios-notes.app.flatpak",
+    "security_report": {
+      "score": 85,
+      "status": "PASSED",
+      "audited_by": "OpenCode (openai/gpt-oss-120b) + VirusTotal",
+      "summary": "✅ Approved by OpenCode AI (OpenCode (openai/gpt-oss-120b) - Score: 85/100):\nThe files contain standard configuration data without suspicious commands or external references. The update YAML, Vulkan ICD JSON, and desktop entry follow typical formats and do not expose obvious security vulnerabilities.",
+      "virustotal_detections": 0,
+      "timestamp": 1789242459497
+    }
+  },
+  "featured": true
+}

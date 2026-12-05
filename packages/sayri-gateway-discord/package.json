@@ -1,0 +1,38 @@
+{
+  "id": "sayri-gateway-discord",
+  "name": "Discord Bot Gateway",
+  "summary": "Autonomous Discord Bot Gateway connecting server channels and DMs to Sayri AI Agents with persistent conversation memory (/new), guest access kill switch (/gues",
+  "type": "sayri-plugin",
+  "releases": [
+    {
+      "version": "1.1.0",
+      "channel": "stable",
+      "assets": [
+        {
+          "url": "https://github.com/Inled-Pulsar-OS/packages/releases/download/v1.1.0/sayri-gateway-discord.zip",
+          "format": "zip",
+          "arch": "all",
+          "size": 14504,
+          "sha256": "c7f8de5d4393d58b0c3a14209a8f6cf8c0b74e6be5486434a7b4d1fed8362118"
+        }
+      ]
+    }
+  ],
+  "description": "Autonomous Discord Bot Gateway connecting server channels and DMs to Sayri AI Agents with persistent conversation memory (/new), guest access kill switch (/guests), channel summaries (/resume), and OTP desktop pairing.",
+  "developer": "jaimegh-es",
+  "source": "https://github.com/Inled-Pulsar-OS/packages",
+  "icon": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/sayri-gateway-discord.png",
+  "metadata": {
+    "shell_versions": [],
+    "sandbox_level": "LEVEL_1_READONLY",
+    "security_report": {
+      "score": 92,
+      "status": "PASSED",
+      "audited_by": "OpenCode Agent (opencode.ai) + VirusTotal",
+      "summary": "✅ Approved by OpenCode AI (OpenCode Agent (opencode.ai) - Score: 92/100):\nNo backdoors, no credential exfiltration, and no destructive commands found. The package implements strong security controls including HMAC-based PIN verification, rate limiting, PIN rotation, strict DM isolation, and a guest access kill switch. Sandbox compliance is maintained — all communication is restricted to the official Discord API and a local UNIX domain socket with no shell injection vectors.",
+      "virustotal_detections": 0,
+      "timestamp": 1788255714620
+    },
+    "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-discord/README.md"
+  }
+}

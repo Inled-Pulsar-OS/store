@@ -1,0 +1,47 @@
+name: Triage submission
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  triage:
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      # Deliberately does NOT check out the pull request: no untrusted code runs
+      # with this write token. Validation happens in validate-pr.yml.
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const number = context.payload.pull_request.number;
+
+            const labels = ["submission", "needs-review"];
+            try {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number: number, labels,
+              });
+            } catch (error) {
+              core.warning(`Could not label PR: ${error.message}`);
+            }
+
+            const body = [
+              "Gracias por tu propuesta.",
+              "",
+              "**Qué ocurre ahora**",
+              "- `Validate submission` ejecuta `node scripts/build-index.mjs --check`.",
+              "- Comprueba el manifiesto, calcula el SHA-256 de los archivos y verifica que no se sobrescribe una versión ya publicada.",
+              "- Si falla, ejecuta `npm run build` en local y haz commit de `index.json`, `schema/index.json` y `CATALOG.md`.",
+              "",
+              "Una persona del equipo revisará el contenido y fusionará el PR. Al fusionar, la tienda se regenera y se despliega.",
+            ].join("\n");
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: number, body,
+            });

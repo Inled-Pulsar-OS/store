@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Publicar una app
+    url: https://github.com/Inled-Pulsar-OS/store/compare
+    about: Abre un pull request con packages/<id>/package.json. Actions lo valida automáticamente.
+  - name: Dudas y soporte
+    url: https://link.inled.es/discord
+    about: Pregunta en el Discord de Pulsar OS.

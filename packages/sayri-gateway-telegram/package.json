@@ -1,0 +1,40 @@
+{
+  "id": "sayri-gateway-telegram",
+  "name": "Telegram Bot Gateway",
+  "summary": "Bridges Sayri subagents with Telegram private chats and group channels with Desktop OTP pairing. Each user authorizes via PIN on first message — no hardcoded us",
+  "type": "sayri-plugin",
+  "releases": [
+    {
+      "version": "1.1.0",
+      "channel": "stable",
+      "assets": [
+        {
+          "url": "https://github.com/Inled-Pulsar-OS/packages/releases/download/v1.1.0/sayri-gateway-telegram.zip",
+          "format": "zip",
+          "arch": "all",
+          "size": 6070,
+          "sha256": "5f93836c67c901e48db845835f01cb0bc54b4aea173428e990fc4040d8ac0ace"
+        }
+      ]
+    }
+  ],
+  "description": "Bridges Sayri subagents with Telegram private chats and group channels with Desktop OTP pairing. Each user authorizes via PIN on first message — no hardcoded usernames.",
+  "developer": "jaimegh-es",
+  "source": "https://github.com/Inled-Pulsar-OS/packages",
+  "icon": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/sayri-gateway-telegram.png",
+  "metadata": {
+    "shell_versions": [],
+    "sandbox_level": "LEVEL_0_NO_EXEC",
+    "raw_content": "{\n  \"id\": \"sayri-gateway-telegram\",\n  \"name\": \"Telegram Bot Gateway\",\n  \"version\": \"1.1.0\",\n  \"entrypoint\": \"gateway.py\",\n  \"sandbox_level\": \"LEVEL_1_READONLY\",\n  \"required_secrets\": [\"TELEGRAM_BOT_TOKEN\"],\n  \"authorization\": {\n    \"mode\": \"pairing_otp\",\n    \"allowed_users\": [],\n    \"pairing_pin_required\": true\n  }\n}",
+    "security_report": {
+      "score": 90,
+      "status": "PASSED",
+      "audited_by": "OpenCode (openai/gpt-oss-20b) + VirusTotal",
+      "summary": "✅ Approved by OpenCode AI (openai/gpt-oss-20b - Score: 90/100):\nThe code implements a Telegram gateway with OTP pairing and local IPC communication, using only standard libraries and no eval or hidden telemetry. It follows sandbox constraints, avoids destructive commands, and securely handles the bot token via environment variables.",
+      "virustotal_detections": 0,
+      "timestamp": 1788188792394
+    },
+    "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-telegram/README.md"
+  },
+  "featured": true
+}

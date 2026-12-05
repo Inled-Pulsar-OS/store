@@ -1,696 +1,171 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <title>Pulsar Store — Software, Extensions & Skills</title>
-  
-  <!-- Fonts: Space Grotesk for headings and Inter for UI/body text (identical to os.inled.es) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2.3.0">
+  <title>Pulsar Store — Apps para Pulsar OS</title>
+  <meta name="description" content="La tienda oficial de apps, extensiones y skills de Pulsar OS. Instala con AppInstall o pkm, con cada paquete verificado por SHA-256.">
   <link rel="icon" type="image/png" href="https://hosted.inled.es/pulsar-logo-simple-sf.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- Floating Navigation Bar -->
-  <header class="site-header">
-    <div class="header-container">
-      <a href="#all" class="logo-container">
-        <img src="pulsar-store.svg" alt="Pulsar Store Logo" class="logo-img" style="width: 32px; height: 32px; border-radius: 8px;">
-        <span class="logo-text">Pulsar <b>Store</b></span>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#all" aria-label="Pulsar Store">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">Pulsar <strong>Store</strong></span>
       </a>
 
-      <!-- Navigation Links (Clean, No Category Overcrowding) -->
-      <nav class="nav-menu">
-        <a href="#all" class="nav-link" data-route="all">Explore</a>
-        <a href="#submit" class="nav-link" data-route="submit">Submit</a>
-        <a href="#skill" class="nav-link" data-route="skill">SKILL.md</a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#all" data-nav="all">Explorar</a>
+        <a href="#apps" data-nav="apps">Apps</a>
+        <a href="#extensions" data-nav="extensions">Extensiones</a>
+        <a href="#skills" data-nav="skills">Skills</a>
+        <a href="#updates" data-nav="updates">Novedades</a>
+        <a href="#submit" data-nav="submit">Enviar app</a>
       </nav>
 
-      <!-- Right Header Actions (Get App, Discord, Telegram, GitHub, Theme) -->
-      <div class="header-actions">
-        <button onclick="openDownloadModal(event)" class="btn btn-sm btn-primary" style="gap: 6px; padding: 6px 14px; font-size: 0.8rem;" title="Download Pulsar Store Desktop App">
-          <img src="pulsar-store.svg" alt="Pulsar Store Logo" style="width: 18px; height: 18px; border-radius: 4px;">
-          <span>Get App</span>
+      <div class="nav-actions">
+        <label class="search" for="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="search" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar en Pulsar Store">
+        </label>
+        <button id="theme" class="icon-btn" title="Cambiar tema" aria-label="Cambiar tema">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
         </button>
-        <a href="https://link.inled.es/discord" target="_blank" rel="noopener noreferrer" class="btn-icon" title="Discord">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-          </svg>
-        </a>
-
-        <a href="https://t.me/+zGhzOMeDXGw1ZTRk" target="_blank" rel="noopener noreferrer" class="btn-icon" title="Telegram">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-          </svg>
-        </a>
-
-        <a href="https://github.com/Inled-Pulsar-OS/store" target="_blank" rel="noopener noreferrer" class="btn-icon" title="GitHub Repository">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-          </svg>
-        </a>
-
-        <!-- Theme Toggle -->
-        <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark/light mode" title="Toggle theme">
-          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg class="moon-icon hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
+        <a class="cta" href="#get">Instalar Pulsar Store</a>
       </div>
     </div>
   </header>
 
-  <!-- =========================================================================
-       VIEW 1: MAIN SOFTWARE CATALOG
-       ========================================================================= -->
-  <div id="catalog-view" class="app-view">
-    <!-- Hero Section -->
-    <section class="hero-section">
-      <div class="container hero-container">
-        <h1 class="hero-title">
-          Pulsar <span class="accent-text">Store</span>
-        </h1>
-        <p class="hero-desc">
-          Official repository of applications, GNOME Shell extensions, and Sayri AI skills for Pulsar OS.
-        </p>
-
-        <!-- Download Pulsar Store CTA -->
-        <div class="hero-download-wrapper">
-          <button onclick="openDownloadModal(event)" class="btn-hero-app-download" title="Download Pulsar Store Desktop App">
-            <img src="pulsar-store.svg" alt="Pulsar Store Logo" class="hero-btn-logo">
-            <div class="hero-btn-text">
-              <span class="hero-btn-main">Download Pulsar Store</span>
-              <span class="hero-btn-sub">Native Libadwaita App (.deb / Arch / CLI)</span>
-            </div>
-            <svg class="hero-btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-          </button>
+  <main id="main">
+    <!-- Home / catalog -->
+    <section id="view-all" class="view">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Pulsar OS</p>
+          <h1>Las apps que hacen<br>que tu equipo vuele.</h1>
+          <p class="hero-sub">Aplicaciones nativas, extensiones de GNOME y skills de Sayri.
+            Un clic, sin tiendas intermediarias.</p>
+          <div class="hero-actions">
+            <a class="cta cta-lg" href="#get">Instalar Pulsar Store</a>
+            <a class="ghost-link" href="#submit">Publicar tu app
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+            </a>
+          </div>
+          <p class="hero-meta" id="hero-meta">Cargando catálogo…</p>
         </div>
+        <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+      </div>
 
-        <!-- Search Bar -->
-        <div class="search-box">
-          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="text" id="search-input" placeholder="Search apps, extensions, skills..." autocomplete="off">
-          <button id="search-clear" class="search-clear-btn hidden" title="Clear">✕</button>
+      <section class="section" id="featured-section" hidden>
+        <div class="section-head">
+          <h2>Destacadas</h2>
+          <p>Seleccionadas por el equipo de Pulsar.</p>
         </div>
+        <div class="featured-grid" id="featured"></div>
+      </section>
 
-        <!-- Filter Tabs -->
-        <div class="filter-pills" id="category-tabs">
-          <button class="pill-btn active" data-type="all">All <span class="pill-count" id="count-all">0</span></button>
-          <button class="pill-btn" data-type="flatpak">Apps <span class="pill-count" id="count-flatpak">0</span></button>
-          <button class="pill-btn" data-type="gnome_extension">Extensions <span class="pill-count" id="count-gnome_extension">0</span></button>
-          <button class="pill-btn" data-type="sayri_skill">Sayri Skills <span class="pill-count" id="count-sayri_skill">0</span></button>
-          <button class="pill-btn" data-type="sayri_plugin">Gateways <span class="pill-count" id="count-sayri_plugin">0</span></button>
+      <section class="section">
+        <div class="section-head">
+          <h2 id="catalog-title">Todas las apps</h2>
+          <p id="catalog-sub">Todo lo publicado en la tienda oficial.</p>
+        </div>
+        <div class="app-list" id="app-list" aria-live="polite"></div>
+        <p class="empty" id="empty" hidden>No hay resultados para esa búsqueda.</p>
+      </section>
+
+      <section class="section value">
+        <article>
+          <h3>Firmado, no adivinado</h3>
+          <p>Cada descarga se verifica con SHA-256 antes de ejecutarse. Un repo no puede enviar scripts.</p>
+        </article>
+        <article>
+          <h3>Repos abiertos</h3>
+          <p>Cualquiera puede publicar su propio repo estático y añadirlo en AppInstall o con <code>pkm repo add</code>.</p>
+        </article>
+        <article>
+          <h3>Hecho para Pulsar</h3>
+          <p>Integración con Forma, Sayri y el centro de notificaciones, sin capas de compatibilidad.</p>
+        </article>
+      </section>
+    </section>
+
+    <!-- Package detail -->
+    <section id="view-pkg" class="view" hidden></section>
+
+    <!-- Submit -->
+    <section id="view-submit" class="view" hidden>
+      <div class="page-head">
+        <p class="eyebrow">Publicar</p>
+        <h1>Tu app, del repo a la tienda.</h1>
+        <p class="page-sub">Las publicaciones se revisan con un pull request. GitHub Actions valida el
+          manifiesto, calcula el SHA-256 y comprueba que no se sobrescribe ninguna versión.</p>
+      </div>
+      <div class="steps">
+        <article><span>1</span><h3>Haz fork</h3><p>Haz fork de <code>Inled-Pulsar-OS/store</code> y crea una rama.</p></article>
+        <article><span>2</span><h3>Añade el manifiesto</h3><p>Crea <code>packages/&lt;id&gt;/package.json</code> y deja los archivos junto a él.</p></article>
+        <article><span>3</span><h3>Abre el PR</h3><p>El workflow valida, comenta el resultado y etiqueta la propuesta para revisión.</p></article>
+        <article><span>4</span><h3>Publicado</h3><p>Al fusionar, el índice se regenera y se despliega. AppInstall lo ve al refrescar.</p></article>
+      </div>
+      <div class="notice">
+        <h3>Formato del manifiesto</h3>
+        <pre><code>{
+  "id": "com.ejemplo.App",
+  "name": "Mi app",
+  "summary": "Una línea de qué hace.",
+  "type": "deb",
+  "releases": [{
+    "version": "1.0.0",
+    "assets": [{"file": "app.deb", "format": "deb", "arch": "x86_64"}]
+  }]
+}</code></pre>
+        <div class="notice-actions">
+          <a class="cta" href="https://github.com/Inled-Pulsar-OS/store/compare" target="_blank" rel="noopener">Abrir un pull request</a>
+          <a class="ghost-link" href="https://github.com/InledGroup/appinstall/blob/main/docs/PULSAR_REPO_SPEC.md" target="_blank" rel="noopener">Leer la especificación</a>
         </div>
       </div>
     </section>
 
-    <!-- Catalog Grid -->
-    <main class="catalog-section">
-      <div class="container">
-        <div id="packages-grid" class="packages-grid">
-          <!-- Injected via JavaScript -->
-        </div>
+    <!-- Updates -->
+    <section id="view-updates" class="view" hidden>
+      <div class="page-head">
+        <p class="eyebrow">Novedades</p>
+        <h1>Lo último del ecosistema.</h1>
+        <p class="page-sub">Cada versión publicada en el catálogo, con su nota y su checksum.</p>
       </div>
-    </main>
-  </div>
+      <div class="release-list" id="release-list"></div>
+    </section>
+  </main>
 
-  <!-- =========================================================================
-       VIEW 2: DEDICATED FULL-PAGE PACKAGE DETAILS VIEW (Flat & Clean)
-       ========================================================================= -->
-  <div id="package-view" class="app-view hidden">
-    <div class="container package-detail-container">
-      <button class="back-link-btn" onclick="showCatalogView()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Back to all software
-      </button>
-
-      <div id="package-detail-content">
-        <!-- Dynamically rendered full page content -->
-      </div>
+  <footer class="footer">
+    <div>
+      <span class="brand-text">Pulsar <strong>Store</strong></span>
+      <p>Repositorio oficial de Inled para Pulsar OS.</p>
     </div>
-  </div>
-
-
-
-  <!-- =========================================================================
-       VIEW 4: SUBMIT PACKAGE GUIDE (Flat Clean Article)
-       ========================================================================= -->
-  <div id="submit-view" class="app-view hidden">
-    <div class="container package-detail-container">
-      <button class="back-link-btn" onclick="showCatalogView()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Back to Store
-      </button>
-
-      <article class="detail-article">
-        <div>
-          <h1 class="detail-title">Publish Software on Pulsar Store</h1>
-          <p class="detail-lead">Submit your GNOME Shell extension, Flatpak application, or Sayri AI skill for automatic OpenCode verification and instant publishing.</p>
-        </div>
-
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <a href="https://github.com/Inled-Pulsar-OS/store/issues/new/choose" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-            Submit via GitHub Issue ↗
-          </a>
-          <a href="https://github.com/Inled-Pulsar-OS/store" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            View GitHub Repository ↗
-          </a>
-        </div>
-      </article>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       VIEW 5: SKILL.md AI AGENT SUBMISSION GUIDE
-       ========================================================================= -->
-  <div id="skill-guide-view" class="app-view hidden">
-    <div class="container package-detail-container">
-      <button class="back-link-btn" onclick="showCatalogView()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        Back to Store
-      </button>
-
-      <article class="detail-article">
-        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-          <div>
-            <h1 class="detail-title">AI Agent Submission Guide (SKILL.md)</h1>
-            <p class="detail-lead">Specification and instructions for AI coding assistants (Antigravity, Cursor, Claude, etc.) on how to autonomously submit and publish packages to Pulsar Store via GitHub Issues.</p>
-          </div>
-          <div style="display: flex; gap: 10px;">
-            <button class="btn btn-secondary btn-sm" onclick="copyCode(this, document.getElementById('store-skill-code').textContent)">Copy SKILL.md</button>
-            <a href="SKILL.md" target="_blank" class="btn btn-primary btn-sm">Raw SKILL.md ↗</a>
-          </div>
-        </div>
-
-        <div>
-          <pre class="skill-md-box" style="max-height: 650px;"><code id="store-skill-code"># 🤖 AI Agent Submission Guide — Pulsar Store
-
-&gt; **Purpose**: This document teaches AI coding agents how to autonomously submit, update, and manage packages on the Pulsar Store (https://store-os.inled.es) via the GitHub Issue-based automated pipeline.
-
----
-
-## 📖 Table of Contents
-
-1. [How the Store Works](#how-the-store-works)
-2. [Package Types &amp; Structures](#package-types--structures)
-3. [How to Submit a New Package](#how-to-submit-a-new-package)
-4. [How to Update an Existing Package](#how-to-update-an-existing-package)
-5. [How to Delete a Package](#how-to-delete-a-package)
-6. [Security Audit Pipeline](#security-audit-pipeline)
-7. [Automation Scripts](#automation-scripts)
-8. [Examples for AI Agents](#examples-for-ai-agents)
-
----
-
-## How the Store Works
-
-The Pulsar Store is a **GitHub Issue-driven** package registry. There is no REST API — all operations happen through GitHub Issues with specific YAML form templates. A GitHub Actions workflow (`validate-and-publish.yml`) triggers automatically on new/edited issues and:
-
-1. Parses the issue form fields
-2. Downloads the ZIP archive and icon
-3. Runs **VirusTotal** malware scanning (zero-tolerance)
-4. Runs **OpenCode AI** semantic code audit (Groq Llama 3.3 70B)
-5. Publishes the package to GitHub Releases
-6. Updates `schema/index.json` (the catalog database)
-7. Rebuilds `CATALOG.md` and web dist
-8. Closes the issue as &quot;completed&quot;
-
-**Repository**: `https://github.com/Inled-Pulsar-OS/store`
-
----
-
-## Package Types &amp; Structures
-
-### 1. Sayri Skill (`sayri_skill`)
-AI capabilities and system prompts for Sayri subagents.
-
-**ZIP Structure**:
-```
-sayri-skill-my-skill.zip
-├── SKILL.md                    # Required: Frontmatter YAML + prompt instructions
-├── scripts/                    # Optional: Executable helper scripts
-├── tools/                      # Optional: Tool definitions
-└── requirements.txt            # Optional: Python dependencies
-```
-
-**SKILL.md Format**:
-```yaml
----
-name: sayri-skill-my-skill
-title: My Custom Skill
-description: What this skill does for Sayri.
-version: 1.0.0
-author: your-github-username
-sandbox_level: LEVEL_1_READONLY
-allowed_tools:
-  - tool_name_1
-  - tool_name_2
-required_secrets:
-  - SECRET_NAME
----
-
-# Role &amp; Capabilities
-You are a [description of the AI persona].
-
-## Guidelines
-1. [Instruction 1]
-2. [Instruction 2]
-
-## Tools
-- `tool_name_1`: Description of what this tool does.
-- `tool_name_2`: Description of what this tool does.
-```
-
-**Issue Template**: `submit-skill.yml`
-- **Title format**: `[Skill]: My Skill Name`
-- **Labels**: `skill`, `sayri`, `submission`
-
----
-
-### 2. Sayri Plugin / Gateway (`sayri_plugin`)
-Out-of-process sandboxed gateways (Discord, Telegram, MCP, Matrix, etc.)
-
-**ZIP Structure**:
-```
-sayri-gateway-myplatform.zip
-├── manifest.json               # Required: Plugin manifest
-├── gateway.py                  # Required: Main entrypoint daemon
-├── requirements.txt            # Optional: Python dependencies
-└── README.md                   # Optional: Documentation
-```
-
-**manifest.json Format**:
-```json
-{
-  &quot;id&quot;: &quot;sayri-gateway-myplatform&quot;,
-  &quot;name&quot;: &quot;My Platform Gateway&quot;,
-  &quot;version&quot;: &quot;1.0.0&quot;,
-  &quot;author&quot;: &quot;your-github-username&quot;,
-  &quot;description&quot;: &quot;What this gateway does.&quot;,
-  &quot;entrypoint&quot;: &quot;gateway.py&quot;,
-  &quot;sandbox_level&quot;: &quot;LEVEL_1_READONLY&quot;,
-  &quot;required_secrets&quot;: [
-    &quot;MY_PLATFORM_TOKEN&quot;
-  ],
-  &quot;authorization&quot;: {
-    &quot;mode&quot;: &quot;pairing_otp&quot;,
-    &quot;allowed_users&quot;: [],
-    &quot;pairing_pin_required&quot;: true,
-    &quot;pin_expiration_seconds&quot;: 300,
-    &quot;rate_limit&quot;: {
-      &quot;max_requests_per_minute&quot;: 15,
-      &quot;burst&quot;: 3
-    }
-  },
-  &quot;capabilities&quot;: [
-    &quot;receive_messages&quot;,
-    &quot;send_replies&quot;
-  ],
-  &quot;allowed_domains&quot;: [
-    &quot;api.myplatform.com&quot;
-  ]
-}
-```
-
-**Important Notes**:
-- `allowed_users` should be an **empty array** `[]` — users authorize themselves via OTP pairing on first message
-- Never hardcode usernames like `[&quot;@admin&quot;]` — each user pairs via PIN
-- The `gateway.py` daemon uses IPC UNIX socket to communicate with Sayri Core
-- Must implement `AuthorizationManager` class for OTP pairing
-
-**Issue Template**: `submit-plugin.yml`
-- **Title format**: `[Plugin]: My Gateway Name`
-- **Labels**: `plugin`, `gateway`, `submission`
-
----
-
-### 3. GNOME Extension (`gnome_extension`)
-Shell extensions for GNOME 45+.
-
-**ZIP Structure**:
-```
-my-extension.zip
-├── metadata.json               # Required: uuid, name, shell-version
-├── extension.js                # Required: ESM module code
-├── stylesheet.css              # Optional: CSS styling
-└── prefs.js                    # Optional: Settings UI
-```
-
-**Issue Template**: `submit-extension.yml`
-- **Title format**: `[Extension]: My Extension Name`
-- **Labels**: `extension`, `gnome`, `submission`
-
----
-
-### 4. Flatpak App (`flatpak`)
-Desktop applications via Flathub or direct manifests.
-
-**ZIP Structure**: `.flatpak` binary or `.flatpakref` link
-
-**Issue Template**: `submit-app.yml`
-- **Title format**: `[App]: My App Name`
-- **Labels**: `app`, `flatpak`, `submission`
-
----
-
-## How to Submit a New Package
-
-### Step 1: Prepare the ZIP Archive
-
-Create a properly structured ZIP file for your package type. Ensure:
-- All required files are present
-- No `node_modules/`, `vendor/`, or `__pycache__/` directories
-- No hardcoded credentials, API keys, or tokens
-- Code is clean and follows security best practices
-
-### Step 2: Host the ZIP Archive
-
-Upload the ZIP to a publicly accessible URL. Options:
-- **GitHub Release** (recommended): Upload to your repo&#x27;s releases
-- **Direct URL**: Any HTTPS-accessible file hosting
-
-### Step 3: Create the GitHub Issue
-
-Open an issue on `https://github.com/Inled-Pulsar-OS/store` using the appropriate template:
-
-| Package Type | Issue Template URL |
-|---|---|
-| Sayri Skill | `https://github.com/Inled-Pulsar-OS/store/issues/new?template=submit-skill.yml` |
-| Sayri Plugin | `https://github.com/Inled-Pulsar-OS/store/issues/new?template=submit-plugin.yml` |
-| GNOME Extension | `https://github.com/Inled-Pulsar-OS/store/issues/new?template=submit-extension.yml` |
-| Flatpak App | `https://github.com/Inled-Pulsar-OS/store/issues/new?template=submit-app.yml` |
-
-### Step 4: Fill the Form Fields
-
-**Required fields for all types**:
-- **ID**: Unique identifier (e.g., `sayri-gateway-telegram`)
-- **Name**: Human-readable name
-- **Description**: What the package does
-- **ZIP Archive URL**: Direct link to the .zip file
-- **Icon URL**: Link to a square PNG or SVG icon (128x128+)
-
-**Optional fields**:
-- **Source Repository**: GitHub URL of the source code
-- **Demo Screenshots**: Links to preview images
-- **AI Audit Provider**: Custom LLM for security audit (default: Groq Llama 3.3 70B)
-
-### Step 5: Automated Pipeline Runs
-
-Once the issue is created, the workflow `validate-and-publish.yml` triggers automatically. You&#x27;ll see real-time progress comments on the issue:
-
-1. ⏳ Form Preparation &amp; Validation
-2. 🔄 Asset &amp; Package Download
-3. 🔄 Manifest &amp; Sandbox Validation
-4. 🔄 Malware Scan (VirusTotal)
-5. 🔄 OpenCode AI Semantic Code Audit
-6. 🔄 Catalog Publication (Pulsar Store)
-
-If all steps pass, the issue is closed as &quot;completed&quot; and the package appears in the store.
-
----
-
-## How to Update an Existing Package
-
-Use the **Update Package** template:
-
-**Issue Template**: `update-package.yml`
-- **Title format**: `update: package-id`
-- **Labels**: `update`, `version-bump`
-
-**Required fields**:
-- **Package ID**: The existing package identifier
-- **New Version Number**: Semantic version (e.g., `1.1.0`)
-- **New Release ZIP Archive**: Updated .zip file URL
-
-**Optional fields**:
-- **Changelog / Release Notes**: Summary of changes
-
----
-
-## How to Delete a Package
-
-Use the **Delete Package** template:
-
-**Issue Template**: `04_delete_package.yml`
-- **Title format**: `delete: package-id`
-- **Labels**: `delete`, `package-removal`
-
-**Required fields**:
-- **Package ID**: The package to remove
-
-**Note**: Only the administrator (`@jaimegh-es`) or the original package author can delete a package.
-
----
-
-## Security Audit Pipeline
-
-Every submission goes through a **double-layer security audit**:
-
-### Layer 1: VirusTotal Malware Scan
-- Strict **zero-tolerance** policy
-- SHA256 hash is checked first; if unknown, the file is uploaded
-- If **any** engine detects malware → **REJECTED**
-- Results include permalink to VirusTotal report
-
-### Layer 2: OpenCode AI Semantic Audit
-- Powered by **Groq Llama 3.3 70B** (or user-specified provider)
-- Checks for:
-  - Malware, backdoors, credential exfiltration
-  - Prompt injection attacks
-  - Unauthorized network requests
-  - Sandbox policy violations
-  - Destructive shell commands
-- Score threshold: **≥ 70/100** to pass
-- Score **&lt; 70** → **REJECTED** with detailed risk report
-
-### Sandbox Levels
-| Level | Description |
-|---|---|
-| `LEVEL_0_NO_EXEC` | Isolated / No host execution |
-| `LEVEL_1_READ_ONLY` | Read-only filesystem sandbox |
-| `LEVEL_2_STRICT_BWRAP` | Bubblewrap container |
-| `LEVEL_3_FULL_HOST` | Full host access (requires user confirmation) |
-
----
-
-## Automation Scripts
-
-### For AI Agents: Programmatic Issue Creation
-
-Use the GitHub API to create issues programmatically:
-
-```bash
-# Create a new skill submission issue
-curl -X POST \
-  -H &quot;Authorization: Bearer $GITHUB_TOKEN&quot; \
-  -H &quot;Accept: application/vnd.github.v3+json&quot; \
-  https://api.github.com/repos/Inled-Pulsar-OS/store/issues \
-  -d &#x27;{
-    &quot;title&quot;: &quot;[Skill]: My New Skill&quot;,
-    &quot;body&quot;: &quot;### Skill ID\nsayri-skill-my-skill\n\n### Skill Name\nMy New Skill\n\n### Skill Description\nDoes amazing things for Sayri.\n\n### Declared Sandbox Isolation Level\nLEVEL_1_READONLY\n\n### Skill ZIP Archive\nhttps://github.com/myorg/myrepo/releases/download/v1.0.0/sayri-skill-my-skill.zip\n\n### Skill Icon (PNG or SVG)\nhttps://github.com/myorg/myrepo/releases/download/v1.0.0/icon.png\n\n### Source Repository (Optional)\nhttps://github.com/myorg/myrepo&quot;,
-    &quot;labels&quot;: [&quot;skill&quot;, &quot;sayri&quot;, &quot;submission&quot;]
-  }&#x27;
-```
-
-### For AI Agents: Programmatic Update
-
-```bash
-# Update an existing package
-curl -X POST \
-  -H &quot;Authorization: Bearer $GITHUB_TOKEN&quot; \
-  -H &quot;Accept: application/vnd.github.v3+json&quot; \
-  https://api.github.com/repos/Inled-Pulsar-OS/store/issues \
-  -d &#x27;{
-    &quot;title&quot;: &quot;update: sayri-skill-my-skill&quot;,
-    &quot;body&quot;: &quot;### Package ID\nsayri-skill-my-skill\n\n### New Version Number\n1.1.0\n\n### New Release ZIP Archive\nhttps://github.com/myorg/myrepo/releases/download/v1.1.0/sayri-skill-my-skill.zip\n\n### Changelog / Release Notes\nFixed bug X, added feature Y.&quot;,
-    &quot;labels&quot;: [&quot;update&quot;, &quot;version-bump&quot;]
-  }&#x27;
-```
-
-### ZIP Packaging (Bash)
-
-```bash
-# Package a skill
-cd my-skill/
-zip -r ../sayri-skill-my-skill.zip . \
-  -x &quot;*.pyc&quot; &quot;__pycache__/*&quot; &quot;node_modules/*&quot; &quot;.git/*&quot;
-
-# Package a gateway plugin
-cd my-gateway/
-zip -r ../sayri-gateway-myplatform.zip . \
-  -x &quot;*.pyc&quot; &quot;__pycache__/*&quot; &quot;node_modules/*&quot; &quot;.git/*&quot;
-```
-
----
-
-## Examples for AI Agents
-
-### Example: Submitting a Telegram Gateway Plugin
-
-1. **Create the files**:
-   - `manifest.json` with proper authorization config (empty `allowed_users`)
-   - `gateway.py` with OTP pairing implementation
-   - `README.md` with setup instructions
-
-2. **Package as ZIP**:
-   ```bash
-   cd packages/plugins/sayri-gateway-telegram/
-   zip -r /tmp/sayri-gateway-telegram.zip . -x &quot;*.pyc&quot; &quot;__pycache__/*&quot;
-   ```
-
-3. **Upload ZIP** to GitHub Releases:
-   ```bash
-   gh release upload packages /tmp/sayri-gateway-telegram.zip --clobber
-   ```
-
-4. **Create issue** via GitHub API or web UI with the template form
-
-5. **Wait for audit** — the pipeline will:
-   - Validate the ZIP structure
-   - Extract and analyze `manifest.json` and `gateway.py`
-   - Run VirusTotal scan
-   - Run OpenCode AI audit
-   - Publish to catalog
-
-### Example: Updating a Package Version
-
-1. **Update version** in `manifest.json` (e.g., `1.0.0` → `1.1.0`)
-2. **Re-package** as ZIP
-3. **Upload** new ZIP to GitHub Releases
-4. **Create update issue** with new version number and changelog
-
----
-
-## 📋 Quick Reference
-
-| Action | Issue Title Format | Template |
-|---|---|---|
-| Submit Skill | `[Skill]: Name` | `submit-skill.yml` |
-| Submit Plugin | `[Plugin]: Name` | `submit-plugin.yml` |
-| Submit Extension | `[Extension]: Name` | `submit-extension.yml` |
-| Submit App | `[App]: Name` | `submit-app.yml` |
-| Update Version | `update: package-id` | `update-package.yml` |
-| Delete Package | `delete: package-id` | `04_delete_package.yml` |
-
-| Field | Required | Description |
-|---|---|---|
-| ID | ✅ | Unique package identifier |
-| Name | ✅ | Human-readable name |
-| Description | ✅ | What the package does |
-| ZIP Archive URL | ✅ | Direct HTTPS link to .zip |
-| Icon URL | ✅ | Square PNG or SVG (128x128+) |
-| Source Repository | ❌ | GitHub URL |
-| Sandbox Level | ✅ | Security isolation level |
-| AI Provider | ❌ | Custom LLM for audit |
-
----
-
-*Generated for AI Agent autonomous submission to Pulsar Store.*
-*Repository: https://github.com/Inled-Pulsar-OS/store*
-</code></pre>
-        </div>
-      </article>
-    </div>
-  </div>
-
-  <!-- Site Footer (from os.inled.es) -->
-  <footer class="site-footer">
-    <div class="container footer-container">
-      <div class="footer-left">
-        <a href="https://os.inled.es" target="_blank" class="footer-logo">
-          <img src="https://hosted.inled.es/pulsar-logo-simple-sf.png" alt="Pulsar OS Logo" class="logo-img-small">
-          <span>Pulsar <b>Store</b></span>
-        </a>
-      </div>
-      <nav class="footer-right" aria-label="Footer navigation">
-        <a href="https://os.inled.es" target="_blank" rel="noopener noreferrer" class="footer-link">Pulsar OS</a>
-        <a href="https://link.inled.es/discord" target="_blank" rel="noopener noreferrer" class="footer-link">Discord</a>
-        <a href="https://t.me/+zGhzOMeDXGw1ZTRk" target="_blank" rel="noopener noreferrer" class="footer-link">Telegram</a>
-        <a href="https://github.com/Inled-Pulsar-OS/store" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
-        <a href="schema/index.json" target="_blank" class="footer-link">JSON API</a>
-      </nav>
-    </div>
-    <div class="container">
-      <p class="footer-disclaimer">
-        Pulsar Store © 2026 • Official software repository for Pulsar OS. Non-contractual visuals.
-      </p>
-    </div>
+    <nav>
+      <a href="https://github.com/Inled-Pulsar-OS/store" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/InledGroup/pulsar-repo-template" target="_blank" rel="noopener">Repo de ejemplo</a>
+      <a href="https://link.inled.es/discord" target="_blank" rel="noopener">Discord</a>
+      <a href="#submit">Enviar app</a>
+    </nav>
   </footer>
 
-  <!-- =========================================================================
-       DOWNLOAD MODAL
-       ========================================================================= -->
-  <div id="download-modal" class="modal-overlay hidden" onclick="closeDownloadModal(event)">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <button class="modal-close-btn" onclick="closeDownloadModal(event)" aria-label="Close modal">✕</button>
-      <div class="modal-header">
-        <img src="pulsar-store.svg" alt="Pulsar Store Logo" class="modal-app-logo">
-        <div>
-          <h2 class="modal-title">Get Pulsar Store</h2>
-          <p class="modal-subtitle">Official Native App & Ecosystem Hub for Pulsar OS, Arch Linux and Debian/Ubuntu.</p>
-        </div>
-      </div>
+  <div class="modal" id="get-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="get-title">
+      <button class="modal-close" id="get-close" aria-label="Cerrar">×</button>
+      <h2 id="get-title">Instala Pulsar Store</h2>
+      <p>AppInstall ya viene con Pulsar OS. También puedes instalar el paquete y usar la CLI:</p>
+      <pre><code>sudo pkexec pacman -U appinstall-*.pkg.tar.zst
+# o
+sudo dpkg -i appinstall_*.deb
 
-      <div class="download-options-grid">
-        <!-- Option 1: Full Pulsar OS (os.inled.es) -->
-        <a href="https://os.inled.es" target="_blank" rel="noopener noreferrer" class="download-opt-card">
-          <div class="opt-badge">Recommended</div>
-          <div class="opt-title">Get Pulsar OS</div>
-          <div class="opt-desc">Explore Pulsar OS with Pulsar Store, Sayri AI, Liquid Glass desktop, and system optimizations built-in.</div>
-          <div class="opt-footer">
-            <span class="btn btn-sm btn-primary">Go to os.inled.es ↗</span>
-          </div>
-        </a>
-
-        <!-- Option 2: Standalone from apt.inled.es -->
-        <a href="https://apt.inled.es" target="_blank" rel="noopener noreferrer" class="download-opt-card">
-          <div class="opt-badge">Standalone</div>
-          <div class="opt-title">Download from apt.inled.es</div>
-          <div class="opt-desc">Don't want to install Pulsar OS? You can install Pulsar Store directly on your existing Debian, Ubuntu, or Arch system from apt.inled.es.</div>
-          <div class="opt-footer">
-            <span class="btn btn-sm btn-secondary">Open apt.inled.es ↗</span>
-          </div>
-        </a>
-      </div>
-
-
+pkm store          # abre la tienda
+pkm repo list      # gestiona las fuentes</code></pre>
+      <a class="cta" href="https://github.com/Inled-Pulsar-OS/store/releases" target="_blank" rel="noopener">Ver descargas</a>
     </div>
   </div>
 
-  <script src="app.js?v=2.3.0"></script>
+  <script src="app.js"></script>
 </body>
 </html>
-

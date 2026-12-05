@@ -24,13 +24,22 @@ jobs:
 
       - name: Purge package from catalog
         run: |
-          npm install
-          node scripts/delete-package.js "${{ github.event.inputs.package_id }}"
+          python3 - <<'PYDEL'
+          import os, shutil
+          package = os.environ['PACKAGE_ID']
+          target = os.path.join('packages', package)
+          if not os.path.isdir(target):
+              raise SystemExit(f'unknown package: {package}')
+          shutil.rmtree(target)
+          PYDEL
+          node scripts/build-index.mjs
+        env:
+          PACKAGE_ID: ${{ github.event.inputs.package_id }}
 
       - name: Commit & Push Changes
         run: |
           git config --global user.name "pulsar-store-bot[bot]"
           git config --global user.email "pulsar-store-bot@users.noreply.github.com"
-          git add schema/index.json CATALOG.md assets/
+          git add packages index.json schema/index.json CATALOG.md
           git commit -m "chore(store): admin delete package '${{ github.event.inputs.package_id }}'" || echo "No changes to commit"
           git push

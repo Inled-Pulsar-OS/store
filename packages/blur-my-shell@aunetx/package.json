@@ -1,0 +1,40 @@
+{
+  "id": "blur-my-shell@aunetx",
+  "name": "Blur my Shell",
+  "summary": "Adds a modern blurred acrylic glass effect to GNOME Shell UI components including the top panel, dock, and overview.",
+  "type": "gnome-extension",
+  "releases": [
+    {
+      "version": "64",
+      "channel": "stable",
+      "assets": [
+        {
+          "url": "https://extensions.gnome.org/extension-data/blur-my-shellaunetx.v64.shell-extension.zip",
+          "format": "zip",
+          "arch": "all",
+          "size": 292562,
+          "sha256": "ac4e8e73c03598c01c9f5ff394a9634b3be34c7b1d25fc6f248fd1d84534faad"
+        }
+      ]
+    }
+  ],
+  "description": "Adds a modern blurred acrylic glass effect to GNOME Shell UI components including the top panel, dock, and overview.",
+  "developer": "aunetx",
+  "icon": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/blur-my-shell@aunetx.svg",
+  "metadata": {
+    "uuid": "blur-my-shell@aunetx",
+    "shell_versions": [
+      "45",
+      "46",
+      "47"
+    ],
+    "security_report": {
+      "score": 95,
+      "status": "PASSED",
+      "audited_by": "OpenCode Agent + VirusTotal",
+      "summary": "✅ Approved by OpenCode AI:\nOpen-source GNOME Shell extension audited for clean GJS lifecycle and memory leaks.",
+      "virustotal_detections": 0,
+      "timestamp": 1788255714620
+    }
+  }
+}
