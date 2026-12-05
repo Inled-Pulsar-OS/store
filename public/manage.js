@@ -182,7 +182,7 @@
     const data = await response.json().catch(() => ({}));
     if (!response.ok) return showError(data.error || `Submission failed (${response.status}).`);
 
-    history.replaceState(null, '', `/update?id=${encodeURIComponent(data.submission.id)}`);
+    history.replaceState(null, '', `${location.pathname}?id=${encodeURIComponent(data.submission.id)}`);
     render(data.submission);
     clearTimeout(timer);
     timer = setTimeout(() => poll(data.submission.id), 2500);

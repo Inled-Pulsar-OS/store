@@ -45,7 +45,23 @@ Secrets live in Cloudflare and GitHub, never in the repository.
 
 Nothing from the submission is executed. The package link is downloaded by a
 GitHub-hosted runner, so there is no server-side execution surface in
-Cloudflare.
+Cloudflare. The worker receives signed progress callbacks for every stage
+(download, archive scan, VirusTotal, AI, release, catalog commit), and the
+submission page renders that timeline live.
+
+### Updates, details and profiles
+
+- `/update` publishes a new version of an existing package.
+- `/edit` changes the listing without publishing a version: name, summary,
+  description, README, icon, developer or license.
+- `/cuenta` also edits the public creator profile: handle, display name, photo
+  URL and a Markdown bio. Creator names in package pages link to
+  `/perfil/?u=<handle>` when the profile exists.
+- Packages without an `icon` get a deterministic monogram tile (first letter +
+  fixed hue derived from the id), not generated artwork.
+
+Package icons are served from `hosted.inled.es/cdn/<name>.png`; the Notes demo
+package intentionally has no icon to exercise the fallback.
 
 ---
 

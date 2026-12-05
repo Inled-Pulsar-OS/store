@@ -611,9 +611,14 @@ async function main() {
 
     if (submission.kind === 'details') {
       await stage('details', 'Validating the new listing details.');
-      writeDetails();
-      await stage('commit', 'Committing the new details to main.');
-      commitAndPush(`update ${submission.id} details`);
+      try {
+        writeDetails();
+        await stage('commit', 'Committing the new details to main.');
+        commitAndPush(`update ${submission.id} details`);
+      } catch (error) {
+        try { run('git', ['checkout', '--', 'packages', 'index.json', 'schema/index.json', 'CATALOG.md']); } catch { /* sin cambios */ }
+        throw error;
+      }
       const report = {
         status: 'PASSED',
         score: 100,
