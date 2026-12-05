@@ -148,6 +148,7 @@ runs:
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'User-Agent': '3pp-publish-action/1.0 (+https://github.com/InledGroup/store)',
               Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(payload),
@@ -171,7 +172,10 @@ runs:
           while (Date.now() < deadline) {
             await new Promise((r) => setTimeout(r, 5000));
             const pollRes = await fetch(`${storeUrl}/api/submissions/${submission.id}`, {
-              headers: { Authorization: `Bearer ${token}` },
+              headers: {
+                'User-Agent': '3pp-publish-action/1.0 (+https://github.com/InledGroup/store)',
+                Authorization: `Bearer ${token}`,
+              },
             });
             const pollData = await pollRes.json().catch(() => ({}));
             if (!pollRes.ok) {
