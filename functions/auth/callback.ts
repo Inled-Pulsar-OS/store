@@ -32,7 +32,7 @@ export async function onRequestGet({ request, env }: HandlerContext): Promise<Re
             : '';
 
   if (problem || !stored) {
-    const response = redirect(`${origin}/cuenta?error=${encodeURIComponent(problem || 'Invalid sign-in.')}`);
+    const response = redirect(`${origin}/account?error=${encodeURIComponent(problem || 'Invalid sign-in.')}`);
     response.headers.append('Set-Cookie', clearStateCookie(request, env));
     return response;
   }
@@ -51,7 +51,7 @@ export async function onRequestGet({ request, env }: HandlerContext): Promise<Re
     const message = error instanceof IccountError
       ? error.message
       : 'Could not complete sign-in.';
-    const response = redirect(`${origin}/cuenta?error=${encodeURIComponent(message)}`);
+    const response = redirect(`${origin}/account?error=${encodeURIComponent(message)}`);
     response.headers.append('Set-Cookie', clearStateCookie(request, env));
     return response;
   }

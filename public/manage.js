@@ -18,6 +18,7 @@
   };
 
   let catalog = [];
+  let mine = { ids: [], handle: '', admin: false, banned: [] };
   let timer = null;
 
   const showError = (message) => { errorBox.textContent = message || ''; };
@@ -82,7 +83,7 @@
       release.hidden = true;
     }
     const detail = $('#manage-detail');
-    detail.href = `/paquete/${encodeURIComponent(submission.slug || submission.id)}`;
+    detail.href = `/package/${encodeURIComponent(submission.slug || submission.id)}`;
     detail.hidden = submission.status !== 'approved';
   };
 
@@ -124,10 +125,23 @@
   };
 
   const loadCatalog = async () => {
-    const response = await fetch('/index.json');
-    if (!response.ok) throw new Error('Could not load the catalog.');
-    const data = await response.json();
-    catalog = Array.isArray(data.packages) ? data.packages : [];
+    const [catalogResponse, mineResponse] = await Promise.all([
+      fetch('/index.json'),
+      fetch('/api/packages/mine', { headers: { Accept: 'application/json' } }),
+    ]);
+    if (!catalogResponse.ok) throw new Error('Could not load the catalog.');
+    if (!mineResponse.ok) throw new Error('Could not check which packages belong to you.');
+    const data = await catalogResponse.json();
+    mine = await mineResponse.json();
+    const all = Array.isArray(data.packages) ? data.packages : [];
+    const ownedHandle = normalize(mine.handle);
+    catalog = all.filter((pkg) => {
+      if (mine.admin) return true;
+      if (mine.banned.includes(pkg.id)) return false;
+      return mine.ids.includes(pkg.id)
+        || (ownedHandle && normalize(pkg.developer) === ownedHandle);
+    });
+
     select.textContent = '';
     for (const pkg of catalog) {
       const option = document.createElement('option');
@@ -138,6 +152,9 @@
     if (catalog.length) {
       select.value = new URLSearchParams(location.search).get('id') || catalog[0].id;
       prefill();
+    } else {
+      form.hidden = true;
+      showError('You have not published any package yet. Publish one first, and from then on you will be able to send updates and edit its details.');
     }
   };
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Pulsar Store CLI Helper — Universal Package & Ecosystem Manager.
-Manage Flatpak applications, GNOME Shell extensions, Sayri AI skills & plugins from the terminal.
+[DEPRECATED] Pulsar Store CLI Helper — No longer used.
+Use `pkm` (AppInstall CLI) instead.
 """
 
 import argparse
@@ -19,9 +19,10 @@ import zipfile
 from pathlib import Path
 
 CATALOG_URLS = [
+    "https://3pp.inled.es/index.json",
+    "https://3pp.inled.es/schema/index.json",
     "https://store-os.inled.es/schema/index.json",
     "https://raw.githubusercontent.com/InledGroup/store/main/schema/index.json",
-    "https://pulsar-store.pages.dev/schema/index.json",
 ]
 
 CACHE_FILE = Path.home() / ".cache" / "pulsar-store" / "index.json"
@@ -38,6 +39,39 @@ SAYRI_PLUGIN_PATHS = [
 ]
 
 CLI_REMOTE_URL = "https://raw.githubusercontent.com/InledGroup/store/main/cli/pulsar-store"
+
+
+def _safe_extract_zip(zip_path, target_dir):
+    target_root = Path(target_dir).resolve()
+    with zipfile.ZipFile(zip_path, "r") as z:
+        for member in z.infolist():
+            dest = (target_root / member.filename).resolve()
+            if dest != target_root and target_root not in dest.parents:
+                raise ValueError(f"Unsafe path in archive: {member.filename}")
+        z.extractall(target_root)
+
+
+def _safe_extract_zip(zip_path, target_dir):
+    target_root = Path(target_dir).resolve()
+    with zipfile.ZipFile(zip_path, "r") as z:
+        for member in z.infolist():
+            dest = (target_root / member.filename).resolve()
+            if dest != target_root and target_root not in dest.parents:
+                raise ValueError(f"Unsafe path in archive: {member.filename}")
+        z.extractall(target_root)
+
+
+def _verify_sha256(file_path, expected_sha256):
+    if not expected_sha256:
+        return
+    import hashlib
+    digest = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    actual = digest.hexdigest().lower()
+    if actual != str(expected_sha256).strip().lower():
+        raise ValueError(f"SHA-256 mismatch: expected {expected_sha256}, got {actual}")
 
 
 def get_catalog(force_refresh=False):
@@ -99,8 +133,7 @@ def install_sayri_skill(pkg):
                 with urllib.request.urlopen(req, timeout=15) as resp, open(tmp_p, "wb") as f:
                     shutil.copyfileobj(resp, f)
                 if zipfile.is_zipfile(tmp_p):
-                    with zipfile.ZipFile(tmp_p, "r") as z:
-                        z.extractall(target)
+                    _safe_extract_zip(tmp_p, target)
                 else:
                     shutil.copy2(tmp_p, target / "SKILL.md")
 
@@ -136,8 +169,7 @@ def install_sayri_plugin(pkg):
         for base_dir in SAYRI_PLUGIN_PATHS:
             target = base_dir / pkg_id
             target.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(pkg_p, "r") as z:
-                z.extractall(target)
+            _safe_extract_zip(pkg_p, target)
 
     print(f"✓ Sayri Plugin '{name}' ({pkg_id}) installed successfully.")
     return True
@@ -162,8 +194,7 @@ def install_gnome_extension(pkg):
             shutil.copyfileobj(resp, f)
         if not zipfile.is_zipfile(zip_p):
             raise ValueError(f"Downloaded file for '{uuid}' is not a valid ZIP archive.")
-        with zipfile.ZipFile(zip_p, "r") as z:
-            z.extractall(target)
+        _safe_extract_zip(zip_p, target)
 
     proc = subprocess.run(["gnome-extensions", "enable", uuid], capture_output=True, text=True)
     if proc.returncode != 0 and proc.stderr:
@@ -353,8 +384,8 @@ def install_system_package(pkg):
 
 def install_package_core(pkg):
     """Executes the appropriate installer backend and raises on failure."""
-    pkg_type = pkg.get("type")
-    if pkg_type in ("flatpak", "app", "desktop_app"):
+    pkg_type = str(pkg.get("type") or "").replace("-", "_")
+    if pkg_type in ("flatpak", "app", "desktop_app", "deb", "rpm", "arch", "appimage"):
         return install_app(pkg)
     elif pkg_type == "gnome_extension":
         return install_gnome_extension(pkg)

@@ -1,0 +1,209 @@
+name: 'Publish to Pulsar 3pp Store'
+description: 'Submit a new package, version update, or listing details to 3pp.inled.es using a Pulsar 3pp API token.'
+inputs:
+  token:
+    description: 'Pulsar 3pp API token (p3p_...) created in /cuenta'
+    required: true
+  package-id:
+    description: 'Package identifier in the 3pp store (e.g. my-app)'
+    required: true
+  kind:
+    description: 'Submission kind: update, new, or details'
+    required: false
+    default: 'update'
+  version:
+    description: 'Version to publish (defaults to tag name without leading v)'
+    required: false
+    default: ''
+  asset-url:
+    description: 'Public HTTPS URL of the release asset (required for new and update)'
+    required: false
+    default: ''
+  repo-url:
+    description: 'GitHub repository URL (defaults to current repository)'
+    required: false
+    default: ''
+  name:
+    description: 'Display name (required for new, optional for update/details)'
+    required: false
+    default: ''
+  type:
+    description: 'Package type: deb, rpm, arch, appimage, archive, flatpak, gnome-extension, sayri-skill, sayri-plugin'
+    required: false
+    default: ''
+  summary:
+    description: 'Short one-line summary (required for new)'
+    required: false
+    default: ''
+  description:
+    description: 'Long description (optional for update)'
+    required: false
+    default: ''
+  readme-path:
+    description: 'Path to a README.md file in the workspace to attach'
+    required: false
+    default: ''
+  icon-url:
+    description: 'Public HTTPS URL of the package icon'
+    required: false
+    default: ''
+  license:
+    description: 'SPDX license identifier'
+    required: false
+    default: ''
+  notes:
+    description: 'Release notes / changelog'
+    required: false
+    default: ''
+  store-url:
+    description: 'Base URL of the 3pp store'
+    required: false
+    default: 'https://3pp.inled.es'
+  wait:
+    description: 'Wait for the 3pp audit pipeline to finish'
+    required: false
+    default: 'true'
+  timeout-seconds:
+    description: 'Maximum seconds to wait when wait=true'
+    required: false
+    default: '600'
+
+outputs:
+  submission-id:
+    description: 'UUID of the created submission'
+    value: ${{ steps.submit.outputs.submission_id }}
+  status:
+    description: 'Final submission status'
+    value: ${{ steps.submit.outputs.status }}
+  release-url:
+    description: 'Hosted release asset URL (when approved)'
+    value: ${{ steps.submit.outputs.release_url }}
+  sha256:
+    description: 'Verified SHA-256 of the published asset'
+    value: ${{ steps.submit.outputs.sha256 }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: submit
+      shell: bash
+      env:
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_PACKAGE_ID: ${{ inputs.package-id }}
+        INPUT_KIND: ${{ inputs.kind }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_ASSET_URL: ${{ inputs.asset-url }}
+        INPUT_REPO_URL: ${{ inputs.repo-url }}
+        INPUT_NAME: ${{ inputs.name }}
+        INPUT_TYPE: ${{ inputs.type }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+        INPUT_DESCRIPTION: ${{ inputs.description }}
+        INPUT_README_PATH: ${{ inputs.readme-path }}
+        INPUT_ICON_URL: ${{ inputs.icon-url }}
+        INPUT_LICENSE: ${{ inputs.license }}
+        INPUT_NOTES: ${{ inputs.notes }}
+        INPUT_STORE_URL: ${{ inputs.store-url }}
+        INPUT_WAIT: ${{ inputs.wait }}
+        INPUT_TIMEOUT: ${{ inputs.timeout-seconds }}
+        GH_REF_NAME: ${{ github.ref_name }}
+        GH_SERVER_URL: ${{ github.server_url }}
+        GH_REPOSITORY: ${{ github.repository }}
+      run: |
+        node <<'EOF'
+        const fs = require('node:fs');
+
+        const storeUrl = (process.env.INPUT_STORE_URL || 'https://3pp.inled.es').replace(/\/$/, '');
+        const token = process.env.INPUT_TOKEN;
+        const kind = process.env.INPUT_KIND || 'update';
+        const rawRef = process.env.GH_REF_NAME || '';
+        const version = process.env.INPUT_VERSION || rawRef.replace(/^v(?=\d)/i, '');
+        const repo = process.env.INPUT_REPO_URL || `${process.env.GH_SERVER_URL}/${process.env.GH_REPOSITORY}`;
+
+        const payload = {
+          kind,
+          id: process.env.INPUT_PACKAGE_ID,
+          version,
+          repo,
+        };
+
+        if (process.env.INPUT_ASSET_URL) payload.asset = process.env.INPUT_ASSET_URL;
+        if (process.env.INPUT_NAME) payload.name = process.env.INPUT_NAME;
+        if (process.env.INPUT_TYPE) payload.type = process.env.INPUT_TYPE;
+        if (process.env.INPUT_SUMMARY) payload.summary = process.env.INPUT_SUMMARY;
+        if (process.env.INPUT_DESCRIPTION) payload.description = process.env.INPUT_DESCRIPTION;
+        if (process.env.INPUT_ICON_URL) payload.icon = process.env.INPUT_ICON_URL;
+        if (process.env.INPUT_LICENSE) payload.license = process.env.INPUT_LICENSE;
+        if (process.env.INPUT_NOTES) payload.notes = process.env.INPUT_NOTES;
+        if (process.env.INPUT_README_PATH) {
+          payload.readme = fs.readFileSync(process.env.INPUT_README_PATH, 'utf8');
+        }
+
+        function setOutput(key, value) {
+          const outFile = process.env.GITHUB_OUTPUT;
+          if (outFile) fs.appendFileSync(outFile, `${key}=${String(value ?? '').replace(/\r?\n/g, ' ')}\n`);
+        }
+
+        async function run() {
+          const res = await fetch(`${storeUrl}/api/submissions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            console.error(`3pp submission failed (${res.status}): ${data.error || res.statusText}`);
+            process.exit(1);
+          }
+
+          const submission = data.submission;
+          console.log(`Submitted ${submission.slug} v${submission.version} (${submission.id}) -> ${submission.status}`);
+          setOutput('submission_id', submission.id);
+          setOutput('status', submission.status);
+
+          if (process.env.INPUT_WAIT !== 'true') return;
+
+          const deadline = Date.now() + (Number(process.env.INPUT_TIMEOUT) || 600) * 1000;
+          let seenEvents = 0;
+
+          while (Date.now() < deadline) {
+            await new Promise((r) => setTimeout(r, 5000));
+            const pollRes = await fetch(`${storeUrl}/api/submissions/${submission.id}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            const pollData = await pollRes.json().catch(() => ({}));
+            if (!pollRes.ok) {
+              console.error(`Polling failed (${pollRes.status}): ${pollData.error || pollRes.statusText}`);
+              process.exit(1);
+            }
+            const current = pollData.submission;
+            const events = Array.isArray(current.events) ? current.events : [];
+            while (seenEvents < events.length) {
+              const ev = events[seenEvents++];
+              console.log(`[${ev.stage}] ${ev.message}`);
+            }
+
+            setOutput('status', current.status);
+            if (current.status === 'approved') {
+              setOutput('release_url', current.release_url || '');
+              setOutput('sha256', current.sha256 || '');
+              console.log(`Approved! Release: ${current.release_url || 'updated'}`);
+              return;
+            }
+            if (current.status === 'rejected' || current.status === 'error') {
+              console.error(`Submission ${current.status}: ${current.error || current.report?.summary || 'audit failed'}`);
+              process.exit(1);
+            }
+          }
+
+          console.error('Timed out waiting for 3pp audit completion.');
+          process.exit(1);
+        }
+
+        run().catch((err) => {
+          console.error(err);
+          process.exit(1);
+        });
+        EOF

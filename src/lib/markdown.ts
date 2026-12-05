@@ -14,10 +14,10 @@ export function escapeHtml(value: unknown): string {
 }
 
 function safeUrl(url: string, base: string, images = false): string {
-  const value = String(url || '').trim();
+  const value = String(url || '').trim().replace(/&amp;/g, '&');
   if (!value) return '';
   if (/^(https?:|mailto:|#)/i.test(value)) return value;
-  if (!images && /^\//.test(value)) return value;
+  if (!images && /^\/(?!\/)/.test(value)) return value;
   if (!base) return '';
   try {
     const resolved = new URL(value, base);

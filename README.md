@@ -63,6 +63,23 @@ submission page renders that timeline live.
 Package icons are served from `hosted.inled.es/cdn/<name>.png`; the Notes demo
 package intentionally has no icon to exercise the fallback.
 
+### Ownership, bans and administration
+
+- A package belongs to the account that first published it: `/update` and
+  `/edit` only list packages you own, and the API rejects anything else. A
+  package you have not claimed yet is only editable when its `developer`
+  matches your 3pp handle; after that first edit it is linked to your account.
+- Administrators are configured with the `ADMIN_EMAILS` secret (comma-separated
+  addresses), never in code. They can suspend accounts, remove packages from
+  the store and assign a package to the 3pp handle that should maintain it, from
+  `/admin`.
+- Removing a package hides it from the web store (`/api/banned` is what the
+  pages filter with) and blocks further updates.
+
+The catalog is also served as static JSON at `/index.json` (Pulsar Repo v1) and
+`/schema/index.json` (legacy flat catalog), which is what AppInstall reads when
+the 3pp store is added as a source.
+
 ---
 
 ## Local development
@@ -87,6 +104,7 @@ ICCCOUNT_CLIENT_SECRET=...
 SESSION_SECRET=<32+ random bytes>
 AUDIT_CALLBACK_SECRET=<32+ random bytes>
 GITHUB_TOKEN=            # optional locally; publishing returns 503 without it
+ADMIN_EMAILS=you@example.com   # optional locally; superuser emails
 ```
 
 To test the Iccount login locally, add this exact redirect URI to the OAuth

@@ -27,6 +27,7 @@ function suggestedHandle(name: string): string {
 export async function onRequestGet(context: HandlerContext): Promise<Response> {
   const user = await currentUser(context);
   if (!user) return fail(401, 'Not signed in.');
+  if (user.banned_at) return fail(403, 'Account suspended.');
   const profile = await profileByUser(context.env, user.id);
   return json({
     profile: profile
@@ -51,6 +52,7 @@ export async function onRequestPut(context: HandlerContext): Promise<Response> {
   if (blocked) return blocked;
   const user = await currentUser(context);
   if (!user) return fail(401, 'Not signed in.');
+  if (user.banned_at) return fail(403, 'Account suspended.');
 
   let body: Record<string, unknown>;
   try {

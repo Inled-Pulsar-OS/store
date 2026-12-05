@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="Administration — 3pp store">
+  <section class="view admin-view">
+    <h1 class="page-title">Administration</h1>
+    <p class="form-error" id="admin-error"></p>
+    <p class="empty" id="admin-loading">Checking your permissions…</p>
+
+    <div class="auth-card" id="admin-gate" hidden>
+      <span class="auth-icon"><Icon name="user" size={24} /></span>
+      <h1>Sign in with Iccount</h1>
+      <p>This panel is only available to administrators of the 3pp store.</p>
+      <a class="cta" href="/auth/login?next=/admin">
+        <Icon name="log-out" size={15} />
+        Sign in with Iccount
+      </a>
+    </div>
+
+    <div id="admin-panel" hidden>
+      <div class="admin-stats" id="admin-stats"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Accounts</h2>
+          <span class="hint">Suspending an account blocks publishing and updates.</span>
+        </div>
+        <div class="admin-table" id="admin-users"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Packages</h2>
+          <span class="hint">Assign a package to the contributor who should maintain it, or remove it from the store.</span>
+        </div>
+        <div class="admin-table" id="admin-packages"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Recent submissions</h2>
+        </div>
+        <div class="admin-table" id="admin-submissions"></div>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/admin.js"></script>
+</BaseLayout>

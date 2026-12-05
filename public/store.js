@@ -23,18 +23,76 @@
   });
 
   /* ── Modal AppInstall ────────────────────────────────────────────────── */
+  /* Get shows why AppInstall is needed, then hands the install link to the
+     browser so its external-protocol dialog opens AppInstall. */
   const modal = $('#get-modal');
-  const openModal = () => {
+  const countdown = $('#get-countdown');
+  const openButton = $('#get-open');
+  let handoff = '';
+  let timers = [];
+
+  const clearTimers = () => {
+    for (const timer of timers) clearTimeout(timer);
+    timers = [];
+  };
+
+  const askBrowser = (url) => {
+    // Un enlace de esquema propio hace que el navegador pregunte si abrir
+    // AppInstall con su manejador registrado (x-scheme-handler/appinstall).
+    window.location.href = url;
+  };
+
+  const openModal = (appInstallUrl = '') => {
     if (!modal) return;
     modal.hidden = false;
+    clearTimers();
+    handoff = appInstallUrl;
+    if (countdown) {
+      countdown.hidden = !handoff;
+      countdown.textContent = '';
+      countdown.classList.remove('muted');
+    }
+    if (openButton) openButton.hidden = !handoff;
+
+    if (handoff) {
+      let seconds = 5;
+      const tick = () => {
+        if (seconds > 0) {
+          countdown.textContent = `Opening AppInstall in ${seconds}s…`;
+          seconds -= 1;
+          timers.push(setTimeout(tick, 1000));
+          return;
+        }
+        countdown.textContent = 'Asking your browser to open AppInstall…';
+        askBrowser(handoff);
+        timers.push(setTimeout(() => {
+          countdown.classList.add('muted');
+          countdown.textContent = 'If nothing opened, AppInstall is not installed yet or your browser blocked the app link. Use one of the buttons below.';
+        }, 4000));
+      };
+      tick();
+    }
     $('.modal-close', modal)?.focus();
   };
-  const closeModal = () => { if (modal) modal.hidden = true; };
+  const closeModal = () => {
+    if (modal) modal.hidden = true;
+    clearTimers();
+  };
 
   document.addEventListener('click', (event) => {
-    if (event.target.closest('[data-open-installer]')) {
+    const opener = event.target.closest('[data-open-installer]');
+    if (opener) {
       event.preventDefault();
-      openModal();
+      openModal(opener.dataset.appinstall || '');
+      return;
+    }
+    if (event.target.closest('#get-open') && handoff) {
+      clearTimers();
+      if (countdown) {
+        countdown.classList.remove('muted');
+        countdown.textContent = 'Asking your browser to open AppInstall…';
+      }
+      askBrowser(handoff);
       return;
     }
     if (event.target.closest('#get-close') || event.target === modal) closeModal();
@@ -43,14 +101,76 @@
     if (event.key === 'Escape' && modal && !modal.hidden) closeModal();
   });
 
+  /* ── Paquetes retirados por administración ───────────────────────────── */
+  const hideRemoved = async () => {
+    const cells = $$('.cell[data-pkg]');
+    if (!cells.length) return;
+    try {
+      const response = await fetch('/api/banned', { headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const data = await response.json();
+      const removed = new Set(Array.isArray(data.packages) ? data.packages : []);
+      for (const element of cells) {
+        if (removed.has(element.dataset.pkg)) element.remove();
+      }
+      const detail = $('.view-pkg[data-pkg]');
+      if (detail && removed.has(detail.dataset.pkg)) {
+        const notice = $('#pkg-removed');
+        if (notice) notice.hidden = false;
+        const install = detail.querySelector('.get');
+        if (install) install.disabled = true;
+      }
+    } catch {
+      /* Sin conexión: se queda el catálogo compilado. */
+    }
+  };
+  hideRemoved();
+
+  /* ── Botón de administración en sidebar (solo admins) ────────────────── */
+  const sideAdmin = $('#side-admin');
+  if (sideAdmin) {
+    fetch('/api/auth/me', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user?.admin) sideAdmin.hidden = false;
+      })
+      .catch(() => {});
+  }
+
+  /* ── Mobile drawer ───────────────────────────────────────────────────── */
+  const sidebar = $('#sidebar');
+  const menuToggle = $('#menu-toggle');
+  const drawerClose = $('#drawer-close');
+  const backdrop = $('#drawer-backdrop');
+
+  const setDrawer = (open) => {
+    if (!sidebar) return;
+    sidebar.classList.toggle('open', open);
+    if (backdrop) backdrop.hidden = !open;
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+
+  menuToggle?.addEventListener('click', () => setDrawer(!sidebar?.classList.contains('open')));
+  drawerClose?.addEventListener('click', () => setDrawer(false));
+  backdrop?.addEventListener('click', () => setDrawer(false));
+  sidebar?.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setDrawer(false);
+  });
+
   /* ── Buscador ────────────────────────────────────────────────────────── */
   const search = $('#search');
+  const mobileSearch = $('#mobile-search');
   const cells = $$('[data-search]');
   const empty = $('#home-empty');
   const title = $('#catalog-title') || $('#home-title');
 
-  const filter = () => {
-    const query = String(search?.value || '').trim().toLowerCase();
+  const filter = (sourceInput) => {
+    const active = sourceInput || search || mobileSearch;
+    const raw = String(active?.value || '');
+    if (search && search !== active) search.value = raw;
+    if (mobileSearch && mobileSearch !== active) mobileSearch.value = raw;
+    const query = raw.trim().toLowerCase();
     let visible = 0;
     for (const cell of cells) {
       const match = !query || cell.dataset.search.includes(query);
@@ -60,14 +180,31 @@
     if (empty) empty.hidden = visible > 0;
     if (title) {
       title.textContent = query
-        ? `Results for “${search.value.trim()}”`
+        ? `Results for “${raw.trim()}”`
         : title.dataset.default || title.textContent;
     }
   };
 
   if (title) title.dataset.default = title.textContent;
-  search?.addEventListener('input', filter);
-  search?.addEventListener('search', filter);
+  if ((search || mobileSearch) && cells.length) {
+    const initialQuery = new URLSearchParams(location.search).get('q');
+    if (initialQuery) {
+      if (search) search.value = initialQuery;
+      if (mobileSearch) mobileSearch.value = initialQuery;
+      filter(search || mobileSearch);
+    }
+  }
+  for (const input of [search, mobileSearch]) {
+    input?.addEventListener('input', () => filter(input));
+    input?.addEventListener('search', () => filter(input));
+    input?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !cells.length) {
+        event.preventDefault();
+        const q = String(input.value || '').trim();
+        location.href = q ? `/?q=${encodeURIComponent(q)}` : '/';
+      }
+    });
+  }
 
   /* ── Copiar comando ──────────────────────────────────────────────────── */
   const copyText = async (value) => {

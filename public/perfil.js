@@ -1,4 +1,4 @@
-/* Public creator profile: real data from D1, no placeholders. */
+/* Public creator profile: real data from D1 + catalog packages. */
 (() => {
   'use strict';
   const $ = (selector) => document.querySelector(selector);
@@ -13,36 +13,61 @@
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
+  const hueClass = (value) => {
+    let hash = 7;
+    for (const ch of String(value || '')) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+    return `mono-${hash % 8}`;
+  };
+
   const showError = (message) => {
     loading.hidden = true;
     errorBox.textContent = message;
   };
 
-  const renderPackages = async (profileHandle) => {
+  const renderPackages = (packages) => {
     const target = $('#profile-packages');
-    try {
-      const response = await fetch('/index.json');
-      const catalog = await response.json();
-      const packages = (catalog.packages || []).filter(
-        (pkg) => normalize(pkg.developer) === profileHandle,
-      );
-      if (!packages.length) {
-        target.textContent = 'No published packages yet.';
-        return;
+    const empty = $('#profile-packages-empty');
+    target.textContent = '';
+    empty.hidden = packages.length > 0;
+    if (!packages.length) return;
+
+    for (const pkg of packages) {
+      const link = document.createElement('a');
+      link.className = 'cell';
+      link.href = `/package/${encodeURIComponent(pkg.id)}`;
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'cell-icon';
+      if (pkg.icon && /^https?:\/\//i.test(pkg.icon)) {
+        const img = document.createElement('img');
+        img.src = pkg.icon;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        iconWrap.append(img);
+      } else {
+        const mono = document.createElement('span');
+        mono.className = `monogram ${hueClass(pkg.id)}`;
+        mono.textContent = (pkg.name || '?').trim().slice(0, 1).toUpperCase() || '?';
+        iconWrap.append(mono);
       }
-      for (const pkg of packages) {
-        const link = document.createElement('a');
-        link.className = 'profile-package';
-        link.href = `/paquete/${encodeURIComponent(pkg.id)}`;
-        const name = document.createElement('strong');
-        name.textContent = pkg.name;
-        const summary = document.createElement('span');
-        summary.textContent = pkg.summary || '';
-        link.append(name, summary);
-        target.append(link);
-      }
-    } catch {
-      target.textContent = 'Could not load packages.';
+
+      const copy = document.createElement('span');
+      copy.className = 'cell-copy';
+      const name = document.createElement('span');
+      name.className = 'cell-name';
+      name.textContent = pkg.name;
+      const summary = document.createElement('span');
+      summary.className = 'cell-sub';
+      summary.textContent = pkg.summary || '';
+      copy.append(name, summary);
+
+      const see = document.createElement('span');
+      see.className = 'see';
+      see.textContent = 'View';
+
+      link.append(iconWrap, copy, see);
+      target.append(link);
     }
   };
 
@@ -51,45 +76,99 @@
       showError('No creator was specified.');
       return;
     }
-    let response;
+
+    let profile = null;
     try {
-      response = await fetch(`/api/profiles/${encodeURIComponent(handle)}`, {
+      const response = await fetch(`/api/profiles/${encodeURIComponent(handle)}`, {
         headers: { Accept: 'application/json' },
       });
+      if (response.ok) {
+        const data = await response.json();
+        profile = data.profile;
+      } else if (response.status !== 404) {
+        showError('Could not load this profile.');
+        return;
+      }
     } catch {
       showError('Could not reach the store.');
       return;
     }
-    if (response.status === 404) {
+
+    let catalogPackages = [];
+    try {
+      const catRes = await fetch('/index.json');
+      if (catRes.ok) {
+        const catalog = await catRes.json();
+        const displayNorm = profile?.display_name ? normalize(profile.display_name) : '';
+        catalogPackages = (catalog.packages || []).filter((pkg) => {
+          const devNorm = normalize(pkg.developer);
+          return devNorm === handle || (displayNorm && devNorm === displayNorm);
+        });
+      }
+    } catch {
+      /* Sin catálogo: seguimos con lo que tengamos. */
+    }
+
+    if (!profile && !catalogPackages.length) {
       showError('This creator does not have a profile yet.');
       return;
     }
-    if (!response.ok) {
-      showError('Could not load this profile.');
-      return;
-    }
-    const { profile } = await response.json();
+
+    const displayName = profile?.display_name || catalogPackages[0]?.developer || handle;
+    const finalHandle = profile?.handle || handle;
+
     loading.hidden = true;
     $('#profile-card').hidden = false;
 
-    document.title = `${profile.display_name} — 3pp store`;
-    $('#profile-name').textContent = profile.display_name;
-    $('#profile-handle').textContent = `@${profile.handle}`;
-    $('#profile-bio').innerHTML = profile.bio_html || '';
+    document.title = `${displayName} — 3pp store`;
+    $('#profile-name').textContent = displayName;
+    $('#profile-handle').textContent = `@${finalHandle}`;
+    $('#profile-fact-handle').textContent = `@${finalHandle}`;
+    const pkgCount = catalogPackages.length;
+    $('#profile-fact-count').innerHTML = `${pkgCount} <small>${pkgCount === 1 ? 'package' : 'packages'}</small>`;
+    $('#profile-count-small').textContent = `${pkgCount} ${pkgCount === 1 ? 'package' : 'packages'}`;
+
+    const shareBtn = $('#profile-share');
+    if (shareBtn) {
+      const shareUrl = `${location.origin}/profile/?u=${encodeURIComponent(finalHandle)}`;
+      shareBtn.addEventListener('click', async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: `${displayName} — 3pp store`, url: shareUrl });
+            return;
+          } catch { /* fallback to clipboard */ }
+        }
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          shareBtn.textContent = 'Copied!';
+          setTimeout(() => { shareBtn.textContent = 'Share'; }, 1600);
+        } catch {
+          window.prompt('Copy creator profile URL:', shareUrl);
+        }
+      });
+    }
+
+    if (profile?.bio_html) {
+      $('#profile-bio').innerHTML = profile.bio_html;
+      $('#profile-bio-panel').hidden = false;
+    }
 
     const avatar = $('#profile-avatar');
-    if (profile.avatar_url) {
+    avatar.textContent = '';
+    if (profile?.avatar_url && /^https?:\/\//i.test(profile.avatar_url)) {
       const image = document.createElement('img');
       image.src = profile.avatar_url;
-      image.alt = '';
+      image.alt = `${displayName} avatar`;
       image.referrerPolicy = 'no-referrer';
       avatar.append(image);
     } else {
-      avatar.textContent = (profile.display_name || profile.handle).charAt(0).toUpperCase();
-      avatar.classList.add('monogram');
+      const mono = document.createElement('span');
+      mono.className = `monogram ${hueClass(finalHandle)}`;
+      mono.textContent = displayName.charAt(0).toUpperCase();
+      avatar.append(mono);
     }
 
-    await renderPackages(profile.handle);
+    renderPackages(catalogPackages);
   };
 
   init();

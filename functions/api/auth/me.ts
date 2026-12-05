@@ -1,3 +1,4 @@
+import { isAdmin } from '../../_lib/admin';
 import { json, fail } from '../../_lib/http';
 import { userBySub } from '../../_lib/db';
 import { readSession } from '../../_lib/session';
@@ -14,6 +15,8 @@ export async function onRequestGet({ request, env }: HandlerContext): Promise<Re
       name: user.name,
       email: user.email,
       picture: user.picture,
+      admin: isAdmin(env, user),
+      banned: Boolean(user.banned_at),
     },
   });
 }

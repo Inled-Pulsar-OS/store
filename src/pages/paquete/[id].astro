@@ -1,165 +1,21 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Icon from '../../components/Icon.astro';
-import SecurityReport from '../../components/SecurityReport.astro';
-import { formatSize, packages, securityOf } from '../../data/catalog';
-import { renderMarkdown } from '../../lib/markdown';
+import { packages } from '../../data/catalog';
 
 export function getStaticPaths() {
-  return packages.map((pkg) => ({
-    params: { id: pkg.id },
-    props: { pkg },
-  }));
+  return packages.map((pkg) => ({ params: { id: pkg.id } }));
 }
 
-const { pkg } = Astro.props;
-const audit = securityOf(pkg);
-const readmeBase = String(pkg.metadata.readme_url || pkg.source || '');
-const hasReadme = Boolean(pkg.readme.trim());
-const description = pkg.description && pkg.description !== pkg.summary ? pkg.description : '';
-const readmeHtml = hasReadme ? renderMarkdown(pkg.readme, readmeBase) : '';
-const notesHtml = pkg.notes ? renderMarkdown(pkg.notes, readmeBase) : '';
-const size = formatSize(pkg.asset?.size);
-const sha = pkg.asset?.sha256 || '';
-const letter = (pkg.name || '?').trim().slice(0, 1).toUpperCase() || '?';
-const hue = [...pkg.id].reduce((value, char) => (value * 31 + char.charCodeAt(0)) % 360, 7);
-
-const developerHandle = pkg.developer
-  ? pkg.developer.toLowerCase().normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-  : '';
-
-const facts = [
-  audit ? { label: 'Security', value: `${audit.score}/100`, small: audit.status || '' } : null,
-  { label: 'Classification', value: pkg.typeLabel, small: pkg.type },
-  { label: 'Category', value: pkg.category },
-  pkg.developer ? { label: 'Developer', value: pkg.developer } : null,
-  pkg.version ? { label: 'Version', value: pkg.version } : null,
-  size ? { label: 'Size', value: size } : null,
-  pkg.license ? { label: 'License', value: pkg.license } : null,
-].filter(Boolean) as { label: string; value: string; small?: string }[];
+const { id } = Astro.params;
+const target = `/package/${encodeURIComponent(id || '')}`;
 ---
-
-<BaseLayout title={`${pkg.name} — 3pp store`} description={pkg.summary}>
-  <section class="view view-pkg">
-    <div class="pkg-hero" data-icon={pkg.icon}>
-      <div class="pkg-icon">
-        {pkg.icon
-          ? <img src={pkg.icon} alt={`${pkg.name} icon`} referrerpolicy="no-referrer">
-          : <span class="monogram" style={`--mono-hue:${hue}`}>{letter}</span>}
-      </div>
-      <div class="pkg-head">
-        <h1>{pkg.name}</h1>
-        <p class="pkg-kind">{pkg.typeLabel}<small>{pkg.type}</small></p>
-        {pkg.developer && (
-          <a class="pkg-developer" href={`/perfil/?u=${encodeURIComponent(developerHandle)}`}>
-            {pkg.developer}
-          </a>
-        )}
-        <p class="pkg-cat">{pkg.category}</p>
-      </div>
-      <div class="pkg-buy">
-        <button class="get" type="button" data-open-installer>Get</button>
-        <small>Requires AppInstall</small>
-      </div>
-    </div>
-
-    <div class="facts">
-      {facts.map((fact) => (
-        <div class="fact">
-          <p class="fact-label">{fact.label}</p>
-          <p class="fact-value">
-            {fact.value}
-            {fact.small && <small>{fact.small}</small>}
-          </p>
-        </div>
-      ))}
-    </div>
-
-    <div class="pkg-inner">
-      <div class="install-note">
-        <strong>You need AppInstall to download</strong>
-        <p>AppInstall is the client that downloads and installs packages from this
-        store, and verifies each package's SHA-256. Add the repository from
-        <a href="https://apt.inled.es" target="_blank" rel="noopener">apt.inled.es</a>
-        or build it from
-        <a href="https://github.com/InledGroup/appinstall" target="_blank" rel="noopener">GitHub</a>.</p>
-      </div>
-
-      {pkg.screenshots.length > 0 && (
-        <div class="shots">
-          {pkg.screenshots.map((url) => (
-            <img src={url} alt={`${pkg.name} screenshot`} loading="lazy" referrerpolicy="no-referrer">
-          ))}
-        </div>
-      )}
-
-      <div class="platform">
-        <Icon name="monitor" size={18} strokeWidth={1.7} />
-        {pkg.platformLabel}
-      </div>
-
-      <div class="pkg-body">
-        <article>
-          {hasReadme && (
-            <section class="pkg-section" id="pkg-readme-section">
-              <h2>README</h2>
-              <div class="prose" id="pkg-readme" set:html={readmeHtml} />
-            </section>
-          )}
-          {description && (
-            <section class="pkg-section">
-              <h2>Description</h2>
-              <div class="prose" set:html={renderMarkdown(description, readmeBase)} />
-            </section>
-          )}
-          {notesHtml && (
-            <section class="pkg-section">
-              <h2>What's new in {pkg.version}</h2>
-              <div class="prose" set:html={notesHtml} />
-            </section>
-          )}
-          {audit && <SecurityReport report={audit} />}
-        </article>
-
-        <aside class="side-card">
-          <h3>Information</h3>
-          <dl>
-            {pkg.version && <><dt>Version</dt><dd>{pkg.version}</dd></>}
-            <dt>Type</dt>
-            <dd><span class="badge">{pkg.typeLabel}</span><small>{pkg.type}</small></dd>
-            {pkg.developer && (
-              <><dt>Developer</dt><dd>
-                <a class="creator-link" href={`/perfil/?u=${encodeURIComponent(developerHandle)}`}>{pkg.developer}</a>
-              </dd></>
-            )}
-            {pkg.license && <><dt>License</dt><dd>{pkg.license}</dd></>}
-            {sha && <><dt>SHA-256</dt><dd class="sha" title={sha}>{sha.slice(0, 20)}…</dd></>}
-          </dl>
-          <div class="install-cmd">
-            <p>Install from the terminal</p>
-            <button class="copy" data-copy={pkg.installCommand} type="button">
-              <code>{pkg.installCommand}</code>
-              <Icon name="copy" size={14} />
-            </button>
-            {pkg.source && (
-              <p class="side-source">
-                <a class="back" href={pkg.source} target="_blank" rel="noopener">
-                  Project website
-                  <Icon name="external-link" size={13} />
-                </a>
-              </p>
-            )}
-          </div>
-        </aside>
-      </div>
-
-      <a class="back" href="/">
-        <Icon name="arrow-left" size={15} />
-        Back to the store
-      </a>
-    </div>
-  </section>
-</BaseLayout>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content={`0;url=${target}`}>
+  <link rel="canonical" href={target}>
+  <title>Redirecting…</title>
+  <script src="/redirect.js" data-to={target}></script>
+</head>
+<body><a href={target}>Continue to {target}</a></body>
+</html>

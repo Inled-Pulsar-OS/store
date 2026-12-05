@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="Creator profile — 3pp store">
+  <section class="view view-pkg">
+    <p class="empty" id="profile-loading">Loading profile…</p>
+    <p class="form-error" id="profile-error"></p>
+
+    <div id="profile-card" hidden>
+      <div class="pkg-hero">
+        <div class="pkg-icon" id="profile-avatar"></div>
+        <div class="pkg-head">
+          <h1 id="profile-name">—</h1>
+          <p class="pkg-kind" id="profile-handle">@—</p>
+          <p class="pkg-cat">3pp Store Creator</p>
+        </div>
+        <div class="pkg-buy">
+          <button class="get" id="profile-share" type="button">Share</button>
+          <small id="profile-count-small">0 packages</small>
+        </div>
+      </div>
+
+      <div class="facts">
+        <div class="fact">
+          <p class="fact-label">Published</p>
+          <p class="fact-value" id="profile-fact-count">0 <small>packages</small></p>
+        </div>
+        <div class="fact">
+          <p class="fact-label">Handle</p>
+          <p class="fact-value" id="profile-fact-handle">@—</p>
+        </div>
+      </div>
+
+      <div class="pkg-inner">
+        <div class="panel profile-bio-panel" id="profile-bio-panel" hidden>
+          <div class="panel-head">
+            <h2>About</h2>
+          </div>
+          <div class="prose profile-bio" id="profile-bio"></div>
+        </div>
+
+        <div class="profile-packages">
+          <h2>Published packages</h2>
+          <div class="cell-grid" id="profile-packages"></div>
+          <p class="empty" id="profile-packages-empty" hidden>No published packages yet.</p>
+        </div>
+
+        <a class="back" href="/">
+          <Icon name="arrow-left" size={15} />
+          Back to the store
+        </a>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/perfil.js"></script>
+</BaseLayout>

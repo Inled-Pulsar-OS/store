@@ -5,10 +5,11 @@ import Icon from './Icon.astro';
 
 interface Props {
   report: SecurityReport;
+  sha?: string;
   id?: string;
 }
 
-const { report, id = 'pkg-audit' } = Astro.props;
+const { report, sha = '', id = 'pkg-audit' } = Astro.props;
 const summary = typeof report.summary === 'string' ? report.summary : '';
 const date = Number(report.timestamp)
       ? new Date(Number(report.timestamp)).toLocaleDateString('en-GB', {
@@ -44,5 +45,13 @@ const passed = String(report.status || '').toUpperCase() === 'PASSED';
         </>
       ))}
     </dl>
+  )}
+  {sha && /^[0-9a-f]{64}$/i.test(sha) && (
+    <div class="audit-actions">
+      <a class="cta cta-ghost" href={`https://www.virustotal.com/gui/file/${sha}`} target="_blank" rel="noopener noreferrer">
+        View VirusTotal analysis
+        <Icon name="external-link" size={14} />
+      </a>
+    </div>
   )}
 </section>

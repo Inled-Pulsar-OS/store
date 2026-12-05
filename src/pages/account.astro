@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="My account — 3pp store">
+  <section class="view account-view">
+    <h1 class="page-title">My account</h1>
+    <p class="form-error" id="account-error"></p>
+
+    <p class="empty" id="account-loading">Loading your account…</p>
+
+    <div class="auth-card" id="account-out" hidden>
+      <span class="auth-icon"><Icon name="user" size={24} /></span>
+      <h1>Sign in with Iccount</h1>
+      <p>You need an Iccount account to publish in the 3pp store. We only request your
+      identifier and, if you choose to share them, your name and email.</p>
+      <a class="cta" href="/auth/login?next=/account">
+        <Icon name="log-out" size={15} />
+        Sign in with Iccount
+      </a>
+      <p class="auth-fine">We never ask for your password or access to your repositories:
+      the audit only downloads the package URL you provide.</p>
+    </div>
+
+    <div id="account-in" hidden>
+      <div class="profile-card">
+        <span class="avatar" id="account-avatar"><Icon name="user" size={20} /></span>
+        <div class="profile-copy">
+          <h2 id="account-name">—</h2>
+          <p id="account-email"></p>
+        </div>
+        <a class="ghost" id="account-admin" href="/admin" hidden>Administration</a>
+        <button class="ghost" id="account-logout" type="button">Sign out</button>
+      </div>
+
+      <div class="panel" id="profile-panel">
+        <div class="panel-head">
+          <h2>Public profile</h2>
+          <a class="panel-link" id="profile-view" href="/profile/" target="_blank" rel="noopener" hidden>View profile</a>
+        </div>
+        <div class="panel-body">
+          <form class="form profile-form" id="profile-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="profile-handle">Handle</label>
+                <input id="profile-handle" name="handle" maxlength="32" required
+                       placeholder="your-handle" autocomplete="off">
+                <span class="hint">Used in /profile/?u=handle. Links to packages whose developer matches it.</span>
+              </div>
+              <div class="field">
+                <label for="profile-display">Display name</label>
+                <input id="profile-display" name="display_name" maxlength="60" placeholder="Your name">
+              </div>
+              <div class="field full">
+                <label for="profile-avatar">Photo URL</label>
+                <input id="profile-avatar" name="avatar_url" type="url" maxlength="1000"
+                       placeholder="https://hosted.inled.es/cdn/me.png">
+              </div>
+              <div class="field full">
+                <label for="profile-bio">Bio (Markdown)</label>
+                <textarea id="profile-bio" name="bio" maxlength="8000"
+                          placeholder="What you build, links, contact…"></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="cta" type="submit" id="profile-save">Save profile</button>
+              <span class="hint" id="profile-status"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your packages</h2>
+          <div class="head-links">
+            <a class="cta" href="/publish">
+              <Icon name="upload" size={14} />
+              Publish
+            </a>
+          </div>
+        </div>
+        <p class="empty" id="packages-empty" hidden>You don't have any published packages linked to your account yet.</p>
+        <div class="sub-list" id="packages-list"></div>
+      </div>
+
+      <div class="panel" id="tokens-panel">
+        <div class="panel-head">
+          <h2>API &amp; CI/CD tokens</h2>
+          <span class="hint">Use with GitHub Actions to publish updates automatically</span>
+        </div>
+        <div class="panel-body">
+          <form class="form" id="token-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="token-name">Token name</label>
+                <input id="token-name" name="name" maxlength="64" required
+                       placeholder="GitHub Actions — my-app">
+              </div>
+              <div class="field">
+                <label for="token-packages">Restrict to package IDs (optional)</label>
+                <input id="token-packages" name="allowed_packages" maxlength="200"
+                       placeholder="my-app, other-pkg (leave empty for any)">
+              </div>
+              <div class="field">
+                <label>Permissions</label>
+                <div class="scope-list">
+                  <label class="scope-item"><input type="checkbox" name="scope" value="submit:update" checked> Update versions</label>
+                  <label class="scope-item"><input type="checkbox" name="scope" value="submit:details" checked> Edit details</label>
+                  <label class="scope-item"><input type="checkbox" name="scope" value="submit:new"> Publish new</label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="token-expiry">Expiration</label>
+                <select id="token-expiry" name="expires_in_days">
+                  <option value="90" selected>90 days</option>
+                  <option value="365">1 year</option>
+                  <option value="30">30 days</option>
+                  <option value="">No expiration</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="cta" type="submit" id="token-create">Create token</button>
+              <span class="hint" id="token-status"></span>
+            </div>
+          </form>
+
+          <div class="token-reveal" id="token-reveal" hidden>
+            <p class="token-reveal-title">Copy your new token now — it won't be shown again:</p>
+            <div class="token-copy-row">
+              <code id="token-raw"></code>
+              <button class="ghost" type="button" id="token-copy">Copy token</button>
+            </div>
+            <p class="hint">Add it as <code>PULSAR_3PP_TOKEN</code> in your repository Secrets, then use in your release workflow:</p>
+            <pre class="token-snippet" id="token-snippet"></pre>
+          </div>
+        </div>
+        <p class="empty" id="tokens-empty" hidden>No active API tokens yet.</p>
+        <div class="sub-list" id="tokens-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Your submissions</h2>
+          <div class="head-links" id="submissions-links" hidden>
+            <a href="/update">Send update</a>
+            <a href="/edit">Edit details</a>
+          </div>
+        </div>
+        <p class="empty" id="submissions-empty" hidden>You haven't submitted anything yet.</p>
+        <div class="sub-list" id="submissions"></div>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/cuenta.js"></script>
+</BaseLayout>

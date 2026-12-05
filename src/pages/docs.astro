@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="Developer Docs & CI/CD — 3pp store" description="How to publish packages, create API tokens, and automate releases with GitHub Actions on the 3pp store.">
+  <section class="view docs-view">
+    <div class="docs-head">
+      <div>
+        <h1 class="page-title">Developer Documentation</h1>
+        <p class="docs-lead">
+          Publish Linux apps, GNOME extensions, and Sayri plugins to the 3pp store — manually or automatically from GitHub Actions.
+        </p>
+      </div>
+      <div class="head-links">
+        <a href="/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
+        <button class="cta" type="button" id="copy-docs-md">Copy as Markdown</button>
+      </div>
+    </div>
+
+    <nav class="docs-nav" aria-label="Documentation sections">
+      <a href="#publishing">1. Publishing a package</a>
+      <a href="#types">2. Supported types</a>
+      <a href="#tokens">3. API tokens</a>
+      <a href="#github-actions">4. GitHub Actions CI/CD</a>
+      <a href="#api">5. REST API</a>
+      <a href="#audit">6. Security audit</a>
+    </nav>
+
+    <article class="panel docs-section" id="publishing">
+      <div class="panel-head">
+        <h2>1. Publishing your first package</h2>
+        <a class="panel-link" href="/publish">Open Publish form</a>
+      </div>
+      <div class="panel-body">
+        <p>Every package is linked to your Iccount identity and its source GitHub repository. For the first release of a new package, submit it via <a href="/publish">/publish</a> (or via API with a token that has <code>submit:new</code>).</p>
+        <ol>
+          <li>Sign in with Iccount in <a href="/account">/account</a> and set your public creator handle.</li>
+          <li>Create a GitHub Release (or tag) with your built artifact (<code>.deb</code>, <code>.pkg.tar.zst</code>, <code>.AppImage</code>, <code>.zip</code>, etc.) over public <code>https://</code>.</li>
+          <li>Submit the package ID, version, GitHub repository URL, and direct asset URL.</li>
+          <li>GitHub Actions downloads the asset, computes its SHA-256, inspects the archive, checks VirusTotal, and runs the AI review. Once approved, the package is hosted and added to <code>/index.json</code>.</li>
+        </ol>
+      </div>
+    </article>
+
+    <article class="panel docs-section" id="types">
+      <div class="panel-head">
+        <h2>2. Supported package types</h2>
+      </div>
+      <div class="panel-body">
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>Type ID</th>
+              <th>Description</th>
+              <th>Expected artifact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>deb</code></td><td>Debian / Ubuntu native package</td><td><code>.deb</code></td></tr>
+            <tr><td><code>arch</code></td><td>Arch Linux native package</td><td><code>.pkg.tar.zst</code></td></tr>
+            <tr><td><code>rpm</code></td><td>Fedora / RHEL native package</td><td><code>.rpm</code></td></tr>
+            <tr><td><code>appimage</code></td><td>Portable Linux AppImage</td><td><code>.AppImage</code></td></tr>
+            <tr><td><code>flatpak</code></td><td>Flatpak app or bundle</td><td><code>.flatpak</code> / <code>.flatpakref</code></td></tr>
+            <tr><td><code>gnome-extension</code></td><td>GNOME Shell extension</td><td><code>.zip</code> with <code>metadata.json</code></td></tr>
+            <tr><td><code>sayri-plugin</code></td><td>Sayri AI agent plugin</td><td><code>.zip</code></td></tr>
+            <tr><td><code>sayri-skill</code></td><td>Sayri AI skill</td><td><code>.zip</code> or <code>SKILL.md</code></td></tr>
+            <tr><td><code>archive</code></td><td>Generic compressed archive</td><td><code>.zip</code> / <code>.tar.gz</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel docs-section" id="tokens">
+      <div class="panel-head">
+        <h2>3. Creating an API token (<code>p3p_...</code>)</h2>
+        <a class="panel-link" href="/account#tokens-panel">Manage tokens</a>
+      </div>
+      <div class="panel-body">
+        <p>To publish updates from CI/CD without browser cookies, create a scoped API token in <a href="/account">/account</a> under <strong>API &amp; CI/CD tokens</strong>.</p>
+        <ul>
+          <li><strong>Scopes:</strong> choose <code>submit:update</code> (new versions), <code>submit:details</code> (README/metadata edits), and/or <code>submit:new</code>.</li>
+          <li><strong>Package restriction:</strong> optionally limit a token to specific package IDs (e.g. <code>my-app</code>) so a leaked repository secret cannot affect your other packages.</li>
+          <li><strong>One-time reveal:</strong> copy the <code>p3p_...</code> token immediately and store it as a GitHub Actions Secret named <code>PULSAR_3PP_TOKEN</code>.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="panel docs-section" id="github-actions">
+      <div class="panel-head">
+        <h2>4. Integrating 3pp with GitHub Actions</h2>
+      </div>
+      <div class="panel-body">
+        <p>Add the official composite action to your repository's release workflow. Whenever you publish a GitHub Release, it automatically submits the new version to <code>3pp.inled.es</code> and streams the audit progress in your Action logs.</p>
+        <h3>Example: Auto-publish on GitHub Release</h3>
+        <pre class="docs-pre"><code>name: Release &amp; Publish to 3pp
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish-3pp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish to 3pp Store
+        uses: InledGroup/store/.github/actions/publish@main
+        with:
+          token: $&#123;&#123; secrets.PULSAR_3PP_TOKEN &#125;&#125;
+          package-id: my-app
+          kind: update
+          version: $&#123;&#123; github.ref_name &#125;&#125;
+          asset-url: https://github.com/$&#123;&#123; github.repository &#125;&#125;/releases/download/$&#123;&#123; github.ref_name &#125;&#125;/my-app.deb
+          notes: $&#123;&#123; github.event.release.body &#125;&#125;
+          wait: 'true'</code></pre>
+        <p>For <code>kind: update</code>, metadata like <code>name</code>, <code>type</code>, <code>summary</code>, and <code>repo</code> are automatically inherited from your published package unless you override them. Set <code>wait: 'false'</code> if you prefer fire-and-forget.</p>
+      </div>
+    </article>
+
+    <article class="panel docs-section" id="api">
+      <div class="panel-head">
+        <h2>5. REST API Reference (any CI or script)</h2>
+      </div>
+      <div class="panel-body">
+        <h3>Submit an update</h3>
+        <pre class="docs-pre"><code>curl -sS -X POST https://3pp.inled.es/api/submissions \
+  -H "Authorization: Bearer $PULSAR_3PP_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '&#123;
+    "kind": "update",
+    "id": "my-app",
+    "version": "1.2.0",
+    "asset": "https://github.com/user/my-app/releases/download/v1.2.0/my-app.deb",
+    "notes": "Bug fixes and performance improvements"
+  &#125;'</code></pre>
+        <h3>Poll submission status</h3>
+        <pre class="docs-pre"><code>curl -sS https://3pp.inled.es/api/submissions/&lt;SUBMISSION_UUID&gt; \
+  -H "Authorization: Bearer $PULSAR_3PP_TOKEN"</code></pre>
+      </div>
+    </article>
+
+    <article class="panel docs-section" id="audit">
+      <div class="panel-head">
+        <h2>6. Security audit &amp; AppInstall (<code>pkm</code>)</h2>
+      </div>
+      <div class="panel-body">
+        <ul>
+          <li><strong>Public HTTPS only:</strong> asset URLs and redirects are verified against private/internal networks.</li>
+          <li><strong>SHA-256 verification:</strong> computed during audit and published in <code>index.json</code>. Both AppInstall and <code>pkm</code> verify the SHA-256 before installing.</li>
+          <li><strong>Archive &amp; script inspection:</strong> checks for path traversal, suspicious shell patterns, VirusTotal detections, and AI code review.</li>
+          <li><strong>Legacy CLI notice:</strong> the old <code>cli/pulsar-store</code> script is deprecated; desktop and terminal installs are handled by <strong>AppInstall</strong> and <code>pkm</code>.</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+  <script is:inline src="/docs.js"></script>
+</BaseLayout>

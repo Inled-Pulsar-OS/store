@@ -1,6 +1,6 @@
 /** Acceso a D1. Sin ORM: consultas explícitas y parámetros ligados. */
 
-import type { Env, ProfileRow, SubmissionRow, User } from './types';
+import type { Env, PackageRow, ProfileRow, SubmissionRow, User } from './types';
 
 export async function upsertUser(
   env: Env,
@@ -36,6 +36,8 @@ export async function upsertUser(
     name: claims.name ?? null,
     email: claims.email ?? null,
     picture: claims.picture ?? null,
+    banned_at: null,
+    ban_reason: null,
     created_at: now,
     last_login_at: now,
   };
@@ -51,6 +53,91 @@ export async function upsertUser(
 
 export async function userBySub(env: Env, sub: string): Promise<User | null> {
   return env.DB.prepare('SELECT * FROM users WHERE iccount_sub = ?').bind(sub).first<User>();
+}
+
+export async function userById(env: Env, id: string): Promise<User | null> {
+  return env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<User>();
+}
+
+/* ── Paquetes publicados: propiedad y baneos ──────────────────────────── */
+
+export async function packageRecord(env: Env, id: string): Promise<PackageRow | null> {
+  return env.DB.prepare('SELECT * FROM packages WHERE id = ?').bind(id).first<PackageRow>();
+}
+
+export async function listPackageRecords(env: Env): Promise<PackageRow[]> {
+  const result = await env.DB.prepare(
+    'SELECT * FROM packages ORDER BY updated_at DESC LIMIT 500',
+  ).all<PackageRow>();
+  return result.results;
+}
+
+/** Vincula un paquete con su autor sin pisar una asignación existente. */
+export async function claimPackage(env: Env, id: string, userId: string): Promise<void> {
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO packages (id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(packages.user_id, excluded.user_id),
+       updated_at = excluded.updated_at`,
+  ).bind(id, userId, now, now).run();
+}
+
+export async function setPackageOwner(
+  env: Env,
+  id: string,
+  userId: string | null,
+): Promise<void> {
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO packages (id, user_id, created_at, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET user_id = excluded.user_id, updated_at = excluded.updated_at`,
+  ).bind(id, userId, now, now).run();
+}
+
+export async function banPackage(
+  env: Env,
+  id: string,
+  banned: boolean,
+  reason: string,
+): Promise<void> {
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO packages (id, banned_at, ban_reason, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET banned_at = excluded.banned_at,
+       ban_reason = excluded.ban_reason, updated_at = excluded.updated_at`,
+  ).bind(id, banned ? now : null, banned ? reason : null, now, now).run();
+}
+
+export async function banUser(
+  env: Env,
+  id: string,
+  banned: boolean,
+  reason: string,
+): Promise<void> {
+  await env.DB.prepare('UPDATE users SET banned_at = ?, ban_reason = ? WHERE id = ?')
+    .bind(banned ? Date.now() : null, banned ? reason : null, id).run();
+}
+
+export async function listUsers(env: Env, limit = 200): Promise<User[]> {
+  const result = await env.DB.prepare(
+    'SELECT * FROM users ORDER BY last_login_at DESC LIMIT ?',
+  ).bind(limit).all<User>();
+  return result.results;
+}
+
+export async function listRecentSubmissions(env: Env, limit = 50): Promise<SubmissionRow[]> {
+  const result = await env.DB.prepare(
+    'SELECT * FROM submissions ORDER BY created_at DESC LIMIT ?',
+  ).bind(limit).all<SubmissionRow>();
+  return result.results;
+}
+
+export async function bannedPackageIds(env: Env): Promise<string[]> {
+  const result = await env.DB.prepare(
+    'SELECT id FROM packages WHERE banned_at IS NOT NULL LIMIT 500',
+  ).all<{ id: string }>();
+  return result.results.map((row) => row.id);
 }
 
 export interface SubmissionInput {

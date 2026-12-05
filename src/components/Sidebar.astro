@@ -4,20 +4,25 @@ import { CATEGORIES, countsByCategory } from '../data/catalog';
 
 const path = Astro.url.pathname;
 const counts = countsByCategory();
-const activeSlug = path.startsWith('/categoria/')
+const activeSlug = path.startsWith('/category/') || path.startsWith('/categoria/')
   ? path.split('/').filter(Boolean).pop()
   : '';
 ---
 
-<aside class="sidebar">
-  <a class="store-brand" href="/">
-    <img class="brand-logo" src="/inled-logo-full.png"
-         alt="Inled" width="70" height="25">
-    <span class="brand-copy">
-      <span class="brand-name">3pp store</span>
-      <span class="brand-sub">official third-party store</span>
-    </span>
-  </a>
+<aside class="sidebar" id="sidebar">
+  <div class="side-top-row">
+    <a class="store-brand" href="/">
+      <img class="brand-logo" src="/inled-logo-full.png"
+           alt="Inled" width="70" height="25">
+      <span class="brand-copy">
+        <span class="brand-name">3pp store</span>
+        <span class="brand-sub">official third-party store</span>
+      </span>
+    </a>
+    <button class="drawer-close" id="drawer-close" type="button" aria-label="Close menu">
+      <Icon name="x" size={18} />
+    </button>
+  </div>
 
   <label class="side-search" for="search">
     <Icon name="search" size={13} />
@@ -28,7 +33,7 @@ const activeSlug = path.startsWith('/categoria/')
   <p class="side-heading">Categories</p>
   <nav class="side-cats" aria-label="Categories">
     {CATEGORIES.filter((category) => (counts[category.slug] || 0) > 0).map((category) => (
-      <a href={`/categoria/${category.slug}`} class:list={{ active: activeSlug === category.slug }}>
+      <a href={`/category/${category.slug}`} class:list={{ active: activeSlug === category.slug }}>
         {category.name}
         <span class="cat-count">{counts[category.slug] || 0}</span>
       </a>
@@ -36,13 +41,21 @@ const activeSlug = path.startsWith('/categoria/')
   </nav>
 
   <div class="side-foot">
-    <a class="side-cta" href="/publicar">
+    <a class="side-cta" href="/publish">
       <Icon name="upload" size={14} />
       Publish in the store
     </a>
-    <a class="side-link" href="/cuenta">
+    <a class="side-link" href="/account">
       <Icon name="user" size={15} />
       My account
+    </a>
+    <a class="side-link" id="side-admin" href="/admin" hidden>
+      <Icon name="shield-check" size={15} />
+      Admin panel
+    </a>
+    <a class="side-link" href="/docs">
+      <Icon name="book-open" size={15} />
+      Developer docs
     </a>
     <a class="side-link" href="#" data-open-installer>
       <Icon name="info" size={15} />

@@ -196,7 +196,7 @@
     panel.hidden = true;
     form.hidden = false;
     showError('');
-    history.replaceState(null, '', '/publicar');
+    history.replaceState(null, '', '/publish');
   };
 
   const loadSubmission = async (id) => {
@@ -251,7 +251,7 @@
 
     const { submission } = await response.json();
     form.hidden = true;
-    history.replaceState(null, '', `/publicar?id=${encodeURIComponent(submission.id)}`);
+    history.replaceState(null, '', `/publish?id=${encodeURIComponent(submission.id)}`);
     renderSubmission(submission);
     startPolling(submission.id);
   });
@@ -285,7 +285,15 @@
 
     app.hidden = false;
     const { user } = await response.json();
-    if (user && !form.developer.value) form.developer.value = user.name || '';
+    let handle = '';
+    try {
+      const profRes = await fetch('/api/profile', { headers: { Accept: 'application/json' } });
+      if (profRes.ok) {
+        const profData = await profRes.json();
+        handle = profData?.profile?.handle || '';
+      }
+    } catch { /* fallback to user.name */ }
+    if (user) form.developer.value = handle || user.name || '';
 
     if (id) await loadSubmission(id);
   };

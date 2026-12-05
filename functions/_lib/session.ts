@@ -118,6 +118,6 @@ export function returnOrigin(value: unknown, request: Request, env: Env): string
 /** Solo rutas internas: evita redirecciones abiertas. */
 export function safeNext(value: unknown): string {
   const next = typeof value === 'string' ? value : '';
-  if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/cuenta';
+  if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/account';
   return next;
 }

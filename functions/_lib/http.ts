@@ -92,9 +92,13 @@ export function siteOrigin(request: Request, env: Env): string {
  * sitios con la cookie del navegador.
  */
 export function checkSameOrigin(request: Request, env: Env): Response | null {
-  const origin = request.headers.get('origin');
-  const expected = siteOrigin(request, env);
-  if (origin && origin === expected) return null;
+  const origin = request.headers.get('origin')?.replace(/\/$/, '') || '';
+  const allowed = new Set([
+    siteOrigin(request, env),
+    new URL(request.url).origin,
+    String(env.LEGACY_ORIGIN || '').trim().replace(/\/$/, ''),
+  ]);
+  if (origin && allowed.has(origin)) return null;
   // Navegadores antiguos/sin Origin: exige la cabecera Fetch Metadata.
   if (!origin && request.headers.get('sec-fetch-site') === 'same-origin') return null;
   return fail(403, 'Origin not allowed.');

@@ -5,7 +5,7 @@
     "title": "Publish your app or plugin on the 3pp store",
     "description": "Sign in with Iccount and submit a public package URL. GitHub Actions audits it automatically before it is listed.",
     "action_label": "Publish a package",
-    "action_url": "https://store-os.inled.es/publicar"
+    "action_url": "https://3pp.inled.es/publish"
   },
   "packages": [
     {

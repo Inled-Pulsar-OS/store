@@ -31,7 +31,25 @@ const {
     <a id="moved-link" href="https://3pp.inled.es">Open the new site</a>
   </div>
   <div class="shell">
+    <header class="mobile-header">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <a class="mobile-brand" href="/">
+        <img src="/inled-icon.png" alt="" width="22" height="22">
+        <span>3pp store</span>
+      </a>
+      <label class="side-search mobile-search" for="mobile-search">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="mobile-search" type="search" placeholder="Search" autocomplete="off" aria-label="Search 3pp store">
+      </label>
+    </header>
     <Sidebar />
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
     <main class="main">
       <slot />
     </main>

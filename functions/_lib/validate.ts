@@ -61,7 +61,7 @@ export function publicHttpsUrl(raw: string, { required = true } = {}): string | 
   }
   if (url.protocol !== 'https:') return null;
   if (url.username || url.password) return null;
-  if (url.port && url.port !== '443' && url.port !== '80') return null;
+  if (url.port && url.port !== '443') return null;
   if (!url.hostname || isPrivateHost(url.hostname)) return null;
   if (raw.length > 1000) return null;
   return url.toString();

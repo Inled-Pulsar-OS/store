@@ -117,14 +117,45 @@ async function fetchBundle() {
   check('bundle', 'Submission data', 'ok', `Received ${submission.name} ${submission.version}`);
 }
 
-async function downloadAsset() {
-  const url = new URL(submission.asset_url);
-  if (url.protocol !== 'https:') throw new Error('Asset URL must be https');
+function isBlockedHost(hostname) {
+  const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
+  if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.localhost')) {
+    return true;
+  }
+  if (host.includes('[') || host.includes(':')) return true;
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4) {
+    const [, a, b] = ipv4.map(Number);
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+  }
+  return false;
+}
 
-  const response = await fetch(url, { redirect: 'follow' });
+async function fetchPublicHttps(rawUrl) {
+  let current = new URL(rawUrl);
+  for (let hop = 0; hop <= 5; hop += 1) {
+    if (current.protocol !== 'https:' || isBlockedHost(current.hostname)) {
+      throw new Error(`Blocked non-public or non-https URL: ${current.hostname}`);
+    }
+    const response = await fetch(current, { redirect: 'manual' });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location');
+      if (!location) throw new Error(`Redirect without Location header (${response.status})`);
+      current = new URL(location, current);
+      continue;
+    }
+    return { response, finalUrl: current };
+  }
+  throw new Error('Too many redirects downloading asset');
+}
+
+async function downloadAsset() {
+  const { response, finalUrl } = await fetchPublicHttps(submission.asset_url);
   if (!response.ok || !response.body) throw new Error(`Asset HTTP ${response.status}`);
-  const finalUrl = new URL(response.url || url);
-  if (finalUrl.protocol !== 'https:') throw new Error('Asset redirected to a non-https URL');
 
   const declared = Number(response.headers.get('content-length') || 0);
   if (declared && declared > MAX_BYTES) {
@@ -483,8 +514,10 @@ function createRelease() {
   if (exists) throw new Error(`Release ${tag} already exists`);
 
   const assetName = releaseAssetName();
+  const namedFile = path.join(WORK, assetName);
+  fs.copyFileSync(asset.file, namedFile);
   const output = run('gh', [
-    'release', 'create', tag, asset.file,
+    'release', 'create', tag, namedFile,
     '--repo', REPO,
     '--title', `${submission.name} v${submission.version}`,
     '--notes', submission.notes || `Automated audit: ${new Date().toISOString()}`,
@@ -498,8 +531,13 @@ function createRelease() {
   };
 }
 
-function writeDetails(report) {
-  const dir = path.join('packages', submission.id);
+function pkgSlug() {
+  return submission.slug || submission.id;
+}
+
+function writeDetails() {
+  const slug = pkgSlug();
+  const dir = path.join('packages', slug);
   const manifestPath = path.join(dir, 'package.json');
   if (!fs.existsSync(manifestPath)) {
     throw new Error('Package manifest not found for details update');
@@ -515,14 +553,15 @@ function writeDetails(report) {
   }
   if (submission.readme && submission.readme.trim()) {
     fs.writeFileSync(path.join(dir, 'README.md'), submission.readme);
-    manifest.metadata = { ...(manifest.metadata || {}), readme: `packages/${submission.id}/README.md` };
+    manifest.metadata = { ...(manifest.metadata || {}), readme: `packages/${slug}/README.md` };
   }
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-  log(`Details updated for ${submission.id}`);
+  log(`Details updated for ${slug}`);
 }
 
 function writePackage(report, release) {
-  const dir = path.join('packages', submission.id);
+  const slug = pkgSlug();
+  const dir = path.join('packages', slug);
   fs.mkdirSync(dir, { recursive: true });
 
   const manifestPath = path.join(dir, 'package.json');
@@ -540,8 +579,11 @@ function writePackage(report, release) {
 
   if (previous) {
     for (const key of ['name', 'summary', 'type', 'developer', 'license', 'source']) {
-      const next = key === 'source' ? submission.repo_url : submission[key];
-      if (previous[key] && next && previous[key] !== next) {
+      const prevVal = key === 'source'
+        ? String(previous.source || '').replace(/\.git$/, '').replace(/\/$/, '').toLowerCase()
+        : previous[key];
+      const next = key === 'source' ? submission.repo_url.toLowerCase() : submission[key];
+      if (prevVal && next && prevVal !== next) {
         throw new Error(`Changing "${key}" is not allowed for an existing package`);
       }
     }
@@ -553,11 +595,11 @@ function writePackage(report, release) {
   };
   if (submission.readme && submission.readme.trim()) {
     fs.writeFileSync(path.join(dir, 'README.md'), submission.readme);
-    metadata.readme = `packages/${submission.id}/README.md`;
+    metadata.readme = `packages/${slug}/README.md`;
   }
 
   const manifest = {
-    id: submission.id,
+    id: slug,
     name: submission.name,
     summary: submission.summary,
     ...(submission.description ? { description: submission.description } : {}),
@@ -606,7 +648,8 @@ async function main() {
   try {
     await stage('bundle', 'Fetching submission data from the store.');
     await fetchBundle();
-    check('id', 'Identifier', /^[A-Za-z0-9][A-Za-z0-9._@+-]{1,127}$/.test(submission.id) ? 'ok' : 'fail', submission.id);
+    const slug = pkgSlug();
+    check('id', 'Identifier', /^[A-Za-z0-9][A-Za-z0-9._@+-]{1,127}$/.test(slug) ? 'ok' : 'fail', slug);
     check('type', 'Package type', 'ok', submission.type);
 
     if (submission.kind === 'details') {
@@ -614,7 +657,7 @@ async function main() {
       try {
         writeDetails();
         await stage('commit', 'Committing the new details to main.');
-        commitAndPush(`update ${submission.id} details`);
+        commitAndPush(`update ${slug} details`);
       } catch (error) {
         try { run('git', ['checkout', '--', 'packages', 'index.json', 'schema/index.json', 'CATALOG.md']); } catch { /* sin cambios */ }
         throw error;
@@ -623,12 +666,12 @@ async function main() {
         status: 'PASSED',
         score: 100,
         audited_by: 'metadata validation',
-        summary: `Details for ${submission.id} updated. No new package was published.`,
+        summary: `Details for ${slug} updated. No new package was published.`,
         timestamp: Date.now(),
         checks: [{ id: 'details', label: 'Listing details', status: 'ok', detail: 'Name, description, README or icon updated.' }],
       };
       await callback('approved', { report });
-      log(`Details updated for ${submission.id}`);
+      log(`Details updated for ${slug}`);
       return;
     }
 
@@ -664,7 +707,7 @@ async function main() {
     fs.writeFileSync(path.join(WORK, 'report.json'), JSON.stringify(report, null, 2));
     fs.writeFileSync(
       path.join(WORK, 'summary.md'),
-      `## Submission ${submission.id} v${submission.version}\n\n` +
+      `## Submission ${slug} v${submission.version}\n\n` +
       `**${report.status}** — score ${report.score}/100\n\n` +
       report.checks.map((item) => `- ${item.status.toUpperCase()} ${item.label}: ${item.detail}`).join('\n') +
       '\n',
@@ -682,13 +725,15 @@ async function main() {
       release = createRelease();
       writePackage(report, release);
       await stage('commit', 'Updating the catalog on main.');
-      commitAndPush(`publish ${submission.id} v${submission.version}`);
+      commitAndPush(`publish ${slug} v${submission.version}`);
     } catch (error) {
       if (release?.tag) {
         try { run('gh', ['release', 'delete', release.tag, '--repo', REPO, '--yes']); } catch { /* ya no existe */ }
       }
       try { run('git', ['checkout', '--', 'packages', 'index.json', 'schema/index.json', 'CATALOG.md']); } catch { /* sin cambios */ }
-      fs.rmSync(path.join('packages', submission.id), { recursive: true, force: true });
+      if (submission.kind === 'new') {
+        fs.rmSync(path.join('packages', slug), { recursive: true, force: true });
+      }
       throw error;
     }
 
@@ -699,7 +744,7 @@ async function main() {
       size: asset.size,
       source_url: submission.asset_url,
     });
-    fs.writeFileSync(path.join(WORK, 'summary.md'), `## Published ${submission.id} v${submission.version}\n\n${release.url}\n`);
+    fs.writeFileSync(path.join(WORK, 'summary.md'), `## Published ${slug} v${submission.version}\n\n${release.url}\n`);
     log(`Published ${release.url}`);
   } catch (error) {
     log(`Error: ${error.stack || error.message}`);

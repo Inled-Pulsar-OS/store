@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { TYPES } from '../../functions/_lib/validate';
+
+const TYPE_LABELS: Record<string, string> = {
+  flatpak: 'Flatpak (app)',
+  deb: 'Debian package (.deb)',
+  rpm: 'RPM package (.rpm)',
+  arch: 'Arch package (.pkg.tar.zst)',
+  appimage: 'AppImage',
+  'gnome-extension': 'GNOME extension',
+  'sayri-skill': 'Sayri skill',
+  'sayri-plugin': 'Sayri plugin',
+  archive: 'Generic archive (.zip, .tar.gz)',
+};
+---
+
+<BaseLayout title="Publish — 3pp store">
+  <section class="view account-view">
+    <h1 class="page-title">Publish in the 3pp store</h1>
+    <p class="form-error" id="publish-error"></p>
+
+    <p class="empty" id="publish-loading">Checking your session…</p>
+
+    <div class="auth-card" id="publish-gate" hidden>
+      <span class="auth-icon"><Icon name="upload" size={24} /></span>
+      <h1>Sign in to publish</h1>
+      <p>Submissions belong to your Iccount account, which is the only one that can
+      see the report and fix the package.</p>
+      <a class="cta" href="/auth/login?next=/publish">
+        <Icon name="log-out" size={15} />
+        Sign in with Iccount
+      </a>
+    </div>
+
+    <div id="publish-app" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Submission workflow</h2>
+          <div class="head-links">
+            <a href="/update">Send update</a>
+            <a href="/edit">Edit details</a>
+            <a href="/docs">CI/CD Docs</a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <p>Paste the public link to your release artifact. GitHub Actions downloads it, verifies its SHA-256, and runs the security audit. Once approved, it is hosted as a Release and listed in the catalog.</p>
+        </div>
+      </div>
+
+      <form class="form" id="publish-form" novalidate>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>1. Package identity</h2>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="id">Identifier <span class="req">*</span></label>
+                <input id="id" name="id" maxlength="128" required
+                       placeholder="sayri-plugin-mybot" autocomplete="off">
+                <span class="hint">Unique and permanent. Letters, numbers, <code>. _ @ + -</code>.</span>
+              </div>
+              <div class="field">
+                <label for="version">Version <span class="req">*</span></label>
+                <input id="version" name="version" maxlength="64" required placeholder="1.0.0" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <label for="name">Name <span class="req">*</span></label>
+                <input id="name" name="name" maxlength="80" required placeholder="My Sayri bot">
+              </div>
+              <div class="field">
+                <label for="type">Type <span class="req">*</span></label>
+                <select id="type" name="type" required>
+                  {TYPES.map((type) => (
+                    <option value={type}>{TYPE_LABELS[type] || type}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="summary">Summary <span class="req">*</span></label>
+                <input id="summary" name="summary" maxlength="160" required
+                       placeholder="One sentence describing what it does (max. 160 characters).">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>2. Source &amp; download</h2>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="repo">GitHub repository <span class="req">*</span></label>
+                <input id="repo" name="repo" type="url" maxlength="300" required
+                       placeholder="https://github.com/user/repo">
+                <span class="hint">Used to verify the package's origin on future updates.</span>
+              </div>
+
+              <div class="field full">
+                <label for="asset">Package link <span class="req">*</span></label>
+                <input id="asset" name="asset" type="url" maxlength="1000" required
+                       placeholder="https://github.com/user/repo/releases/download/v1.0.0/mybot.zip">
+                <span class="hint">Public, direct https URL. GitHub Actions downloads it for the audit.</span>
+              </div>
+
+              <div class="field full">
+                <label for="icon">Icon (URL)</label>
+                <input id="icon" name="icon" type="url" maxlength="1000"
+                       placeholder="https://raw.githubusercontent.com/user/repo/main/icon.png">
+                <span class="hint">Optional. Public PNG, JPEG or WebP.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>3. Details &amp; documentation</h2>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" maxlength="8000"
+                          placeholder="What it does, how to use it, requirements… (Markdown supported)"></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="readme">README</label>
+                <textarea id="readme" name="readme" class="tall" maxlength="60000"
+                          placeholder="# My app&#10;&#10;Full Markdown. Saved to packages/&lt;id&gt;/README.md."></textarea>
+                <span class="hint">Description or README: at least one is required.</span>
+              </div>
+
+              <div class="field">
+                <label for="developer">Developer</label>
+                <input id="developer" name="developer" maxlength="80" readonly placeholder="Your account handle">
+                <span class="hint">Linked automatically to your account.</span>
+              </div>
+              <div class="field">
+                <label for="license">License</label>
+                <input id="license" name="license" maxlength="80" placeholder="GPL-3.0">
+              </div>
+
+              <div class="field full">
+                <label for="notes">What's new in this version</label>
+                <textarea id="notes" name="notes" maxlength="2000"
+                          placeholder="Changes in this version (optional)."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions-spaced">
+          <button class="cta" type="submit" id="publish-submit">
+            <Icon name="upload" size={15} />
+            <span id="publish-submit-label">Send to audit</span>
+          </button>
+          <span class="hint">Max. 3 queued submissions and 10 per day per account.</span>
+        </div>
+      </form>
+
+      <div class="panel" id="submission-panel" hidden>
+        <div class="panel-head">
+          <h2 id="submission-title">Submission</h2>
+          <span class="status-pill" id="submission-status"></span>
+        </div>
+        <div class="panel-body" id="submission-body">
+          <p id="submission-message">Queued for audit…</p>
+          <div class="timeline" id="submission-timeline"></div>
+          <div class="report" id="submission-report" hidden></div>
+          <div class="form-actions">
+            <button class="cta cta-ghost" type="button" id="submission-new">New submission</button>
+            <a class="panel-link" id="submission-release" target="_blank" rel="noopener" hidden>
+              View release
+              <Icon name="external-link" size={13} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/publicar.js"></script>
+</BaseLayout>

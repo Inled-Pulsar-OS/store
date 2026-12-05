@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppCell from '../../components/AppCell.astro';
+import { CATEGORIES, packages } from '../../data/catalog';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const items = packages.filter((pkg) => pkg.categorySlug === category.slug);
+const subtitle = items.length === 1
+  ? '1 item in this category'
+  : `${items.length} items in this category`;
+---
+
+<BaseLayout title={`${category.name} — 3pp store`}>
+  <section class="view" id="view-category">
+    <h1 class="page-title" id="catalog-title">{category.name}</h1>
+    <p class="page-sub">{subtitle}</p>
+    <div class="cell-grid" id="catalog">
+      {items.map((pkg) => <AppCell pkg={pkg} />)}
+    </div>
+    <p class="empty" id="home-empty" hidden>No results for that search.</p>
+  </section>
+</BaseLayout>

@@ -6,3 +6,5 @@ AUDIT_CALLBACK_SECRET=replace_with_32_or_more_random_bytes
 GITHUB_TOKEN=github_pat_replace_me
 VIRUSTOTAL_API_KEY=
 OPENAI_API_KEY=
+# Correos con permisos de superusuario, separados por comas.
+ADMIN_EMAILS=you@example.com

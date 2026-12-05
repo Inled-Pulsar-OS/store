@@ -6,18 +6,18 @@ interface Props {
 }
 
 const { pkg } = Astro.props;
-const href = `/paquete/${encodeURIComponent(pkg.id)}`;
+const href = `/package/${encodeURIComponent(pkg.id)}`;
 const letter = (pkg.name || '?').trim().slice(0, 1).toUpperCase() || '?';
 const hue = [...pkg.id].reduce((value, char) => (value * 31 + char.charCodeAt(0)) % 360, 7);
 const search = [pkg.id, pkg.name, pkg.summary, pkg.description, pkg.developer, pkg.category]
   .join(' ').toLowerCase();
 ---
 
-<a class="cell" href={href} data-search={search}>
+<a class="cell" href={href} data-search={search} data-pkg={pkg.id}>
   <span class="cell-icon">
     {pkg.icon
       ? <img src={pkg.icon} alt="" loading="lazy" referrerpolicy="no-referrer" />
-      : <span class="monogram" style={`--mono-hue:${hue}`}>{letter}</span>}
+      : <span class={`monogram mono-${hue % 8}`}>{letter}</span>}
   </span>
   <span class="cell-copy">
     <span class="cell-name">{pkg.name}</span>

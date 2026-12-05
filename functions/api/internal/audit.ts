@@ -1,6 +1,12 @@
 /** Callback firmado desde GitHub Actions con el resultado de la auditoría. */
 import { verifyHmac } from '../../_lib/crypto';
-import { appendAuditEvent, applyAuditOutcome, markAuditing, submissionById } from '../../_lib/db';
+import {
+  appendAuditEvent,
+  applyAuditOutcome,
+  claimPackage,
+  markAuditing,
+  submissionById,
+} from '../../_lib/db';
 import { fail, json } from '../../_lib/http';
 import type { HandlerContext } from '../../_lib/types';
 
@@ -63,6 +69,11 @@ export async function onRequestPost({ request, env }: HandlerContext): Promise<R
     sourceUrl: typeof body.source_url === 'string' ? body.source_url : undefined,
     error: typeof body.error === 'string' ? body.error.slice(0, 500) : undefined,
   });
+
+  // Un envío nuevo publicado fija al autor como dueño del paquete.
+  if (status === 'approved' && row.kind === 'new') {
+    await claimPackage(env, row.slug, row.user_id);
+  }
 
   return json({ ok: true });
 }

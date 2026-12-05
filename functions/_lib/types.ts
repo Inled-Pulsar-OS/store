@@ -30,6 +30,7 @@ export interface Env {
   GITHUB_TOKEN?: string;
   GITHUB_REPO?: string;
   AUDIT_CALLBACK_SECRET?: string;
+  ADMIN_EMAILS?: string;
 }
 
 export interface User {
@@ -38,8 +39,33 @@ export interface User {
   name: string | null;
   email: string | null;
   picture: string | null;
+  banned_at: number | null;
+  ban_reason: string | null;
   created_at: number;
   last_login_at: number;
+}
+
+export interface PackageRow {
+  id: string;
+  user_id: string | null;
+  banned_at: number | null;
+  ban_reason: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface ApiTokenRow {
+  id: string;
+  user_id: string;
+  name: string;
+  token_prefix: string;
+  token_hash: string;
+  scopes: string;
+  allowed_packages: string | null;
+  expires_at: number | null;
+  last_used_at: number | null;
+  revoked_at: number | null;
+  created_at: number;
 }
 
 export interface SubmissionRow {
