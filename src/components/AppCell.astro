@@ -1,0 +1,27 @@
+---
+import type { PackageRecord } from '../data/catalog';
+
+interface Props {
+  pkg: PackageRecord;
+}
+
+const { pkg } = Astro.props;
+const href = `/paquete/${encodeURIComponent(pkg.id)}`;
+const letter = (pkg.name || '?').trim().slice(0, 1).toUpperCase() || '?';
+const hue = [...pkg.id].reduce((value, char) => (value * 31 + char.charCodeAt(0)) % 360, 7);
+const search = [pkg.id, pkg.name, pkg.summary, pkg.description, pkg.developer, pkg.category]
+  .join(' ').toLowerCase();
+---
+
+<a class="cell" href={href} data-search={search}>
+  <span class="cell-icon">
+    {pkg.icon
+      ? <img src={pkg.icon} alt="" loading="lazy" referrerpolicy="no-referrer" />
+      : <span class="monogram" style={`--mono-hue:${hue}`}>{letter}</span>}
+  </span>
+  <span class="cell-copy">
+    <span class="cell-name">{pkg.name}</span>
+    <span class="cell-sub">{pkg.summary}</span>
+  </span>
+  <span class="see">View</span>
+</a>

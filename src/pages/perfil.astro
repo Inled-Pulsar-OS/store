@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Creator profile — 3pp store">
+  <section class="view profile-view">
+    <p class="empty" id="profile-loading">Loading profile…</p>
+    <p class="form-error" id="profile-error"></p>
+    <div id="profile-card" hidden>
+      <div class="public-profile-head">
+        <span class="public-avatar" id="profile-avatar"></span>
+        <div>
+          <h1 id="profile-name">—</h1>
+          <p class="public-handle" id="profile-handle"></p>
+        </div>
+      </div>
+      <div class="prose profile-bio" id="profile-bio"></div>
+      <div class="profile-packages">
+        <h2>Packages</h2>
+        <div class="profile-package-list" id="profile-packages"></div>
+      </div>
+      <a class="back" href="/">
+        <span aria-hidden="true">←</span>
+        Back to the store
+      </a>
+    </div>
+  </section>
+  <script is:inline src="/perfil.js"></script>
+</BaseLayout>

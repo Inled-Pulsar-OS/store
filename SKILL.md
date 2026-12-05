@@ -4,7 +4,7 @@
 > Sayri skill to the Pulsar Store at <https://store-os.inled.es> by opening a
 > pull request.
 >
-> Repository: <https://github.com/Inled-Pulsar-OS/store>
+> Repository: <https://github.com/InledGroup/store>
 
 ---
 
@@ -162,13 +162,13 @@ npm run build                       # regenerates index.json, legacy, CATALOG.md
 git add packages/<id> index.json schema/index.json CATALOG.md
 git commit -m "feat(store): add <id> <version>"
 git push -u origin submit/<id>
-gh pr create --repo Inled-Pulsar-OS/store --fill
+gh pr create --repo InledGroup/store --fill
 ```
 
 Then watch the PR:
 
 ```bash
-gh pr checks --repo Inled-Pulsar-OS/store <number>
+gh pr checks --repo InledGroup/store <number>
 ```
 
 If `validate-pr` fails, read the message: it names the package, the version and

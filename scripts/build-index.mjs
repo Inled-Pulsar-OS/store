@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build the Pulsar Store catalog.
+ * Build the 3pp store catalog.
  *
  * Source of truth: packages/<id>/package.json (Pulsar Repo v1 manifests).
  * Outputs:
@@ -241,13 +241,12 @@ function buildLegacy(v1) {
     version: 1,
     updated_at: Math.floor(Date.now() / 1000),
     announcement: {
-      title: "Publish your App or Plugin on Pulsar Store",
+      title: "Publish your app or plugin on the 3pp store",
       description:
-        "Have an application, GNOME extension or Sayri plugin? Open a pull request " +
-        "and Actions will validate it automatically.",
-      action_label: "Submit an Application",
-      action_url:
-        "https://github.com/Inled-Pulsar-OS/store/compare?expand=1",
+        "Sign in with Iccount and submit a public package URL. GitHub Actions " +
+        "audits it automatically before it is listed.",
+      action_label: "Publish a package",
+      action_url: "https://store-os.inled.es/publicar",
     },
     packages,
   };
@@ -281,7 +280,7 @@ function checkImmutability(next, previous) {
 
 function buildCatalogMarkdown(v1) {
   const lines = [
-    "# Pulsar Store catalog",
+    "# 3pp store catalog",
     "",
     `Generated from \`packages/*/package.json\` — ${v1.packages.length} packages.`,
     "",

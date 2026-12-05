@@ -1,0 +1,19 @@
+# Cloudflare Pages (plan gratuito) + D1 (plan gratuito).
+# Sustituye database_id por el que devuelve `wrangler d1 create pulsar-store`.
+name = "pulsar-store"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pulsar-store"
+database_id = "f7bb9e4c-12e4-4b68-923e-966607079233"
+
+[vars]
+STORE_ORIGIN = "https://3pp.inled.es"
+LEGACY_ORIGIN = "https://store-os.inled.es"
+COOKIE_DOMAIN = ".inled.es"
+ICCCOUNT_REDIRECT_URI = "https://store-os.inled.es/auth/callback"
+ICCCOUNT_ISSUER = "https://iccount.inled.es"
+ICCCOUNT_CLIENT_ID = "ic_uKClg8qnr98s31kK2RkHnZWf"
+GITHUB_REPO = "InledGroup/store"

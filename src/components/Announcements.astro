@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section class="notice-grid" aria-label="Announcements">
+  <article class="notice">
+    <span class="notice-icon"><Icon name="package" size={18} /></span>
+    <div class="notice-copy">
+      <h2>Run your own repository</h2>
+      <p>AppInstall and pkm can add any static Pulsar Repo. Fork the demo repository
+      and publish your own apps, extensions and plugins from it.</p>
+    </div>
+    <div class="notice-links">
+      <a href="https://github.com/InledGroup/pulsar-repo-template" target="_blank" rel="noopener">
+        Demo repository
+        <Icon name="external-link" size={12} />
+      </a>
+      <a href="https://github.com/InledGroup/appinstall/blob/main/docs/PULSAR_REPO_SPEC.md"
+         target="_blank" rel="noopener">
+        <Icon name="book-open" size={13} />
+        Documentation
+      </a>
+    </div>
+  </article>
+
+  <article class="notice">
+    <span class="notice-icon"><Icon name="download" size={18} /></span>
+    <div class="notice-copy">
+      <h2>Get AppInstall</h2>
+      <p>You need AppInstall to download packages from this store: it checks each
+      package's SHA-256 before installing it.</p>
+    </div>
+    <div class="notice-links">
+      <a href="https://apt.inled.es" target="_blank" rel="noopener">
+        apt.inled.es
+        <Icon name="external-link" size={12} />
+      </a>
+      <a href="https://github.com/InledGroup/appinstall" target="_blank" rel="noopener">
+        <Icon name="github" size={13} />
+        GitHub
+      </a>
+    </div>
+  </article>
+</section>

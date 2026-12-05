@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryTile from '../components/CategoryTile.astro';
+import AppCell from '../components/AppCell.astro';
+import Announcements from '../components/Announcements.astro';
+import Icon from '../components/Icon.astro';
+import { CATEGORIES, countsByCategory, packages } from '../data/catalog';
+
+const counts = countsByCategory();
+---
+
+<BaseLayout title="3pp store — the official third-party store">
+  <section class="view" id="view-home">
+    <section class="hero-3pp" aria-labelledby="home-title">
+      <div class="hero-main">
+        <p class="hero-kicker">
+          <img src="/inled-logo-full.png" alt="Inled" width="58" height="21">
+          <span>3pp store</span>
+        </p>
+        <h1 class="hero-title" id="home-title">The official third-party store for contributors.</h1>
+        <p class="hero-text">Publish your app, GNOME extension, Sayri skill or plugin.
+        Every submission is audited before it is listed, and every download is
+        verified by SHA-256.</p>
+        <div class="hero-actions">
+          <a class="cta" href="/publicar">
+            <Icon name="upload" size={15} />
+            Publish a package
+          </a>
+          <button class="cta cta-ghost" type="button" data-open-installer>
+            <Icon name="download" size={15} />
+            Get AppInstall
+          </button>
+        </div>
+      </div>
+      <div class="hero-facts">
+        <div><strong>{packages.length}</strong><span>packages</span></div>
+        <div>
+          <strong>{CATEGORIES.filter((category) => (counts[category.slug] || 0) > 0).length}</strong>
+          <span>categories</span>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="page-title" id="section-title">Categories</h2>
+    <div class="cat-grid">
+      {CATEGORIES.filter((category) => (counts[category.slug] || 0) > 0).map((category) => (
+        <CategoryTile name={category.name} slug={category.slug} count={counts[category.slug] || 0} />
+      ))}
+    </div>
+
+    <Announcements />
+
+    <section class="shelf" id="catalog-shelf">
+      <header class="shelf-head">
+        <h2 id="catalog-title">Full catalog</h2>
+      </header>
+      <div class="cell-grid" id="catalog">
+        {packages.map((pkg) => <AppCell pkg={pkg} />)}
+      </div>
+      <p class="empty" id="home-empty" hidden>No results for that search.</p>
+    </section>
+  </section>
+</BaseLayout>

@@ -1,0 +1,8 @@
+# Copia a .dev.vars (ignorado por git) solo para desarrollo local.
+# En producción estos valores se cargan con `wrangler secret put`.
+ICCCOUNT_CLIENT_SECRET=replace_me
+SESSION_SECRET=replace_with_32_or_more_random_bytes
+AUDIT_CALLBACK_SECRET=replace_with_32_or_more_random_bytes
+GITHUB_TOKEN=github_pat_replace_me
+VIRUSTOTAL_API_KEY=
+OPENAI_API_KEY=

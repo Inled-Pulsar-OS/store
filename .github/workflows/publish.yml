@@ -28,10 +28,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Build catalog and site
-        run: |
-          node scripts/build-index.mjs
-          node scripts/build-site.mjs
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build catalog and Astro site
+        run: npm run build
 
       - name: Commit regenerated catalog
         run: |

@@ -1,0 +1,43 @@
+---
+import Sidebar from '../components/Sidebar.astro';
+import InstallDialog from '../components/InstallDialog.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = '3pp store is the official third-party store for contributors: apps, extensions, skills and plugins, audited before they are listed.',
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="icon" type="image/png" href="/inled-icon.png">
+  <link rel="canonical" href={`https://3pp.inled.es${Astro.url.pathname}`}>
+  <link rel="stylesheet" href="/style.css">
+  <script is:inline src="/theme.js"></script>
+</head>
+<body>
+  <div class="moved-banner" id="moved-banner" hidden>
+    <span>This store has moved to <strong>3pp.inled.es</strong>.</span>
+    <a id="moved-link" href="https://3pp.inled.es">Open the new site</a>
+  </div>
+  <div class="shell">
+    <Sidebar />
+    <main class="main">
+      <slot />
+    </main>
+  </div>
+  <InstallDialog />
+  <script is:inline src="/store.js"></script>
+  <script is:inline src="/moved.js"></script>
+</body>
+</html>

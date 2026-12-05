@@ -1,0 +1,48 @@
+---
+import { renderMarkdown } from '../lib/markdown';
+import type { SecurityReport } from '../data/catalog';
+import Icon from './Icon.astro';
+
+interface Props {
+  report: SecurityReport;
+  id?: string;
+}
+
+const { report, id = 'pkg-audit' } = Astro.props;
+const summary = typeof report.summary === 'string' ? report.summary : '';
+const date = Number(report.timestamp)
+      ? new Date(Number(report.timestamp)).toLocaleDateString('en-GB', {
+      day: 'numeric', month: 'long', year: 'numeric',
+    })
+  : '';
+const rows = [
+  report.status ? ['Status', report.status] : null,
+  report.audited_by ? ['Audited by', report.audited_by] : null,
+  Number.isFinite(Number(report.virustotal_detections))
+    ? ['VirusTotal detections', String(report.virustotal_detections)]
+    : null,
+  date ? ['Date', date] : null,
+].filter(Boolean) as [string, string][];
+const passed = String(report.status || '').toUpperCase() === 'PASSED';
+---
+
+<section class="pkg-section audit" id={id}>
+  <div class="section-head">
+    <h2>Security review</h2>
+    <span class:list={['audit-score', { ok: passed }]}>
+      <Icon name="shield-check" size={14} />
+      {report.score}/100
+    </span>
+  </div>
+  {summary && <div class="prose audit-summary" set:html={renderMarkdown(summary)} />}
+  {rows.length > 0 && (
+    <dl class="audit-meta">
+      {rows.map(([key, value]) => (
+        <>
+          <dt>{key}</dt>
+          <dd>{value}</dd>
+        </>
+      ))}
+    </dl>
+  )}
+</section>

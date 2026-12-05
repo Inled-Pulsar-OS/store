@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import { CATEGORIES, countsByCategory } from '../data/catalog';
+
+const path = Astro.url.pathname;
+const counts = countsByCategory();
+const activeSlug = path.startsWith('/categoria/')
+  ? path.split('/').filter(Boolean).pop()
+  : '';
+---
+
+<aside class="sidebar">
+  <a class="store-brand" href="/">
+    <img class="brand-logo" src="/inled-logo-full.png"
+         alt="Inled" width="70" height="25">
+    <span class="brand-copy">
+      <span class="brand-name">3pp store</span>
+      <span class="brand-sub">official third-party store</span>
+    </span>
+  </a>
+
+  <label class="side-search" for="search">
+    <Icon name="search" size={13} />
+    <input id="search" type="search" placeholder="Search" autocomplete="off"
+           aria-label="Search 3pp store">
+  </label>
+
+  <p class="side-heading">Categories</p>
+  <nav class="side-cats" aria-label="Categories">
+    {CATEGORIES.filter((category) => (counts[category.slug] || 0) > 0).map((category) => (
+      <a href={`/categoria/${category.slug}`} class:list={{ active: activeSlug === category.slug }}>
+        {category.name}
+        <span class="cat-count">{counts[category.slug] || 0}</span>
+      </a>
+    ))}
+  </nav>
+
+  <div class="side-foot">
+    <a class="side-cta" href="/publicar">
+      <Icon name="upload" size={14} />
+      Publish in the store
+    </a>
+    <a class="side-link" href="/cuenta">
+      <Icon name="user" size={15} />
+      My account
+    </a>
+    <a class="side-link" href="#" data-open-installer>
+      <Icon name="info" size={15} />
+      I need AppInstall
+    </a>
+    <button class="side-link side-theme" id="theme" type="button">
+      <Icon name="sun" size={15} />
+      <span id="theme-label">Light theme</span>
+    </button>
+  </div>
+</aside>

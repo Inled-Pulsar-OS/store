@@ -1,14 +1,18 @@
 {
   "name": "pulsar-store",
-  "version": "1.0.0",
-  "description": "Official Pulsar OS store: static repo index, website and PR-based publishing",
-  "main": "scripts/audit.js",
+  "version": "2.0.0",
+  "description": "Official Pulsar OS store: Astro site, iccount accounts, D1 submissions and GitHub Actions audits",
   "scripts": {
-    "build": "node scripts/build-index.mjs && node scripts/build-site.mjs",
+    "dev": "astro dev",
+    "build": "node scripts/build-index.mjs && astro build",
+    "preview": "astro preview",
     "build-index": "node scripts/build-index.mjs",
-    "build-site": "node scripts/build-site.mjs",
     "validate": "node scripts/build-index.mjs --check",
-    "audit": "node scripts/audit.js"
+    "audit": "node scripts/audit.js",
+    "audit:submission": "node scripts/audit-submission.mjs",
+    "db:init": "npx wrangler d1 execute pulsar-store --local --file=migrations/0001_init.sql",
+    "db:init:remote": "npx wrangler d1 execute pulsar-store --remote --file=migrations/0001_init.sql",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name=pulsar-store"
   },
   "dependencies": {
     "adm-zip": "^0.5.10",
@@ -17,5 +21,8 @@
     "openai": "^4.33.0"
   },
   "author": "Jaime <info@inled.es>",
-  "license": "GPL-3.0"
+  "license": "GPL-3.0",
+  "devDependencies": {
+    "astro": "^5.18.2"
+  }
 }

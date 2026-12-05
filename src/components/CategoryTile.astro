@@ -1,0 +1,14 @@
+---
+interface Props {
+  name: string;
+  slug: string;
+  count: number;
+}
+
+const { name, slug, count } = Astro.props;
+---
+
+<a class="cat-card" href={`/categoria/${slug}`}>
+  <span class="cat-name">{name}</span>
+  <span class="cat-count">{count}</span>
+</a>

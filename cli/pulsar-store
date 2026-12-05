@@ -20,7 +20,7 @@ from pathlib import Path
 
 CATALOG_URLS = [
     "https://store-os.inled.es/schema/index.json",
-    "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/schema/index.json",
+    "https://raw.githubusercontent.com/InledGroup/store/main/schema/index.json",
     "https://pulsar-store.pages.dev/schema/index.json",
 ]
 
@@ -37,7 +37,7 @@ SAYRI_PLUGIN_PATHS = [
     Path.home() / ".config" / "sayri" / "plugins",
 ]
 
-CLI_REMOTE_URL = "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/cli/pulsar-store"
+CLI_REMOTE_URL = "https://raw.githubusercontent.com/InledGroup/store/main/cli/pulsar-store"
 
 
 def get_catalog(force_refresh=False):

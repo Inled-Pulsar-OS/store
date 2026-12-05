@@ -21,7 +21,7 @@
   "description": "Autonomous Discord Bot Gateway connecting server channels and DMs to Sayri AI Agents with persistent conversation memory (/new), guest access kill switch (/guests), channel summaries (/resume), and OTP desktop pairing.",
   "developer": "jaimegh-es",
   "source": "https://github.com/Inled-Pulsar-OS/packages",
-  "icon": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/sayri-gateway-discord.png",
+  "icon": "https://hosted.inled.es/cdn/sayri-gateway-discord.png",
   "metadata": {
     "shell_versions": [],
     "sandbox_level": "LEVEL_1_READONLY",
@@ -33,6 +33,7 @@
       "virustotal_detections": 0,
       "timestamp": 1788255714620
     },
-    "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-discord/README.md"
+    "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-discord/README.md",
+    "readme": "packages/sayri-gateway-discord/README.md"
   }
 }

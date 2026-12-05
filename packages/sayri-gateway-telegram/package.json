@@ -21,7 +21,7 @@
   "description": "Bridges Sayri subagents with Telegram private chats and group channels with Desktop OTP pairing. Each user authorizes via PIN on first message — no hardcoded usernames.",
   "developer": "jaimegh-es",
   "source": "https://github.com/Inled-Pulsar-OS/packages",
-  "icon": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/sayri-gateway-telegram.png",
+  "icon": "https://hosted.inled.es/cdn/sayri-gateway-telegram.png",
   "metadata": {
     "shell_versions": [],
     "sandbox_level": "LEVEL_0_NO_EXEC",
@@ -34,7 +34,8 @@
       "virustotal_detections": 0,
       "timestamp": 1788188792394
     },
-    "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-telegram/README.md"
+    "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-telegram/README.md",
+    "readme": "packages/sayri-gateway-telegram/README.md"
   },
   "featured": true
 }

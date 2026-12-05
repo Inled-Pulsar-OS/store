@@ -1,117 +1,259 @@
-# Pulsar Store
+# 3pp store
 
-Tienda oficial de **Pulsar OS**: aplicaciones, extensiones de GNOME Shell y
-skills/plugins de Sayri. Dos superficies, un solo catálogo:
+The official third-party store for contributors: apps, GNOME Shell extensions
+and Sayri skills/plugins. One catalog, two clients:
 
-- **AppInstall / `pkm`** — el cliente nativo (Libadwaita y la nueva interfaz
-  PulsarUI con `pkm store`).
-- **store-os.inled.es** — la web editorial de la tienda.
+- **AppInstall / `pkm`** — the native client (Libadwaita and the PulsarUI store).
+- **3pp.inled.es** — the Astro website (`store-os.inled.es` is kept as a
+  signpost to the new domain).
 
-El catálogo es un **repo estático** que sigue el
-[Pulsar Repo Format v1](https://github.com/InledGroup/appinstall/blob/main/docs/PULSAR_REPO_SPEC.md).
-No hay API ni base de datos: `index.json` y los archivos que enlaza.
+The catalog is still a static **Pulsar Repo v1** source of truth
+(`packages/<id>/package.json` → `index.json`), so AppInstall works without any
+API. Accounts, submissions and audits are an add-on for publishing, not a
+requirement to consume the catalog.
 
-## Catálogo
+---
 
-| Archivo | Para qué |
+## Architecture
+
+| Piece | Runtime | Cost |
+| --- | --- | --- |
+| Website | Astro static build on Cloudflare Pages | Free |
+| API (`/auth`, `/api`) | Pages Functions (Workers) | Free (100k requests/day) |
+| Accounts + submissions | Cloudflare D1 | Free (5 GB, 5M reads/day, 100k writes/day) |
+| Audit + release | GitHub Actions on a public repo | Free for public repositories |
+| Package storage | GitHub Releases | Free |
+
+No R2, KV, Queues, Durable Objects or paid Cloudflare features are used.
+Secrets live in Cloudflare and GitHub, never in the repository.
+
+### Publishing flow
+
+1. The user signs in with **Iccount** (OAuth 2.0 + PKCE, code exchanged
+   server-side; the secret never reaches the browser).
+2. The web form sends only **metadata**: id, version, type, summary,
+   description, README, GitHub repo and a public HTTPS link to the package.
+3. The Worker validates it, applies rate limits, stores the submission in D1
+   and dispatches `repository_dispatch` to GitHub Actions.
+4. Actions downloads the package from the URL, computes its SHA-256, inspects
+   archive paths and scripts, optionally queries VirusTotal and an LLM, and
+   writes a report.
+5. If it passes, Actions creates a GitHub **Release** with the package, adds
+   `packages/<id>/package.json` + `README.md` to `main`, regenerates the
+   catalog and calls the Worker back with the result.
+6. If it fails, only the report is stored; the user sees it and can resubmit.
+
+Nothing from the submission is executed. The package link is downloaded by a
+GitHub-hosted runner, so there is no server-side execution surface in
+Cloudflare.
+
+---
+
+## Local development
+
+Requires Node 22+ (the local API uses `node:sqlite`).
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars   # fill in the values
+npm run dev                      # http://localhost:4321
+```
+
+`npm run dev` runs the Astro site **and** the real API handlers through
+`scripts/dev-api.mjs`, backed by a local SQLite file at
+`.wrangler/dev-store.sqlite` (schema applied automatically). This is only a dev
+shim: production uses Cloudflare D1 with the same handler code.
+
+`.dev.vars` is ignored by git. It needs:
+
+```dotenv
+ICCCOUNT_CLIENT_SECRET=...
+SESSION_SECRET=<32+ random bytes>
+AUDIT_CALLBACK_SECRET=<32+ random bytes>
+GITHUB_TOKEN=            # optional locally; publishing returns 503 without it
+```
+
+To test the Iccount login locally, add this exact redirect URI to the OAuth
+client in **Iccount → Developer options**:
+
+```
+http://localhost:4321/auth/callback
+```
+
+The production client uses `https://store-os.inled.es/auth/callback`.
+
+Publishing locally also needs a GitHub token and the audit workflow on the
+remote repository; without them the form returns a clear configuration error
+instead of pretending to publish.
+
+Other commands:
+
+```bash
+npm run build        # build index.json + Astro site into dist/
+npm run preview      # preview the production build
+npm run validate     # fail if the committed catalog is stale
+npm run audit        # legacy manual/issue audit (scripts/audit.js)
+```
+
+---
+
+## Production setup
+
+### 1. Cloudflare Pages + D1
+
+```bash
+npx wrangler d1 create pulsar-store
+# copy database_id into wrangler.toml
+
+npx wrangler pages project create pulsar-store
+npm run db:init:remote
+```
+
+In the Pages project, bind D1 as `DB` (wrangler.toml already declares it) and
+set `3pp.inled.es` as the custom domain and keep `store-os.inled.es` attached
+only to show the "this store has moved" notice.
+
+Secrets (never in `wrangler.toml`):
+
+```bash
+npx wrangler pages secret put ICCCOUNT_CLIENT_SECRET --project-name pulsar-store
+npx wrangler pages secret put SESSION_SECRET          --project-name pulsar-store
+npx wrangler pages secret put AUDIT_CALLBACK_SECRET   --project-name pulsar-store
+npx wrangler pages secret put GITHUB_TOKEN            --project-name pulsar-store
+```
+
+`wrangler.toml` only contains public values: issuer, client id, store origin and
+the GitHub repository name.
+
+### 2. Iccount client
+
+- Client id: `ic_uKClg8qnr98s31kK2RkHnZWf` (already in `wrangler.toml`).
+- Redirect URIs: `https://store-os.inled.es/auth/callback` (the Worker keeps
+  this callback even on the new domain) and, for local development,
+  `http://localhost:4321/auth/callback`.
+- `COOKIE_DOMAIN=.inled.es` lets the callback on `store-os.inled.es` set the
+  session cookie for `3pp.inled.es`; no token ever travels in a URL.
+- Scopes: `openid profile email` (email/name only when the user shares them).
+- Confidential client: the secret is used only by the Worker during the token
+  exchange.
+
+### 3. GitHub token for the Worker
+
+Create a **fine-grained personal access token** limited to
+`InledGroup/store`:
+
+| Permission | Access | Why |
+| --- | --- | --- |
+| Contents | Read and write | `repository_dispatch` and checking whether an id already exists |
+| Actions | Read and write | Dispatch the audit workflow / read runs |
+| Metadata | Read (mandatory) | GitHub requires it |
+
+No `Administration`, `Secrets`, `Workflows` or organisation-wide permissions
+are needed. Store it as the `GITHUB_TOKEN` secret in Cloudflare only.
+
+Actions itself uses the automatic `GITHUB_TOKEN` (declared in
+`audit-submission.yml` with `contents: write`) to create releases and commits.
+
+### 4. GitHub Actions secrets
+
+Repository → Settings → Secrets and variables → Actions:
+
+| Secret | Required | Purpose |
+| --- | --- | --- |
+| `AUDIT_CALLBACK_SECRET` | Yes | Signs the bundle URL and the audit callback (must match Cloudflare) |
+| `VIRUSTOTAL_API_KEY` | Recommended | Malware lookup by SHA-256; required to auto-approve binary packages |
+| `OPENAI_API_KEY` or `GROQ_API_KEY` | Optional | AI code review of extracted scripts |
+| `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` | For deploy | Used by `publish.yml` to deploy Pages |
+
+Generate the shared secret with `openssl rand -base64 48` and use the same value
+in both places. Never commit it.
+
+If `VIRUSTOTAL_API_KEY` is missing, ZIP/skill packages can still pass static
+review, but `.deb`, `.rpm`, AppImage and other binaries are rejected with an
+explicit report. That is deliberate: the store does not approve binaries it
+cannot scan.
+
+---
+
+## Security model
+
+- **Public repository, zero secrets.** `.dev.vars`, `.env` and `.wrangler/` are
+  ignored; CI secrets are configured in GitHub and Cloudflare.
+- **No script execution.** The audit only lists archive entries and reads small
+  text files. Package code is never run.
+- **Server-side OAuth.** PKCE verifier + state live in a signed, HttpOnly,
+  `SameSite=Lax` cookie; the code exchange uses the client secret in the Worker.
+- **Signed sessions.** HMAC-SHA256, `HttpOnly`, `Secure` on HTTPS, 7 days.
+- **CSRF.** Mutations require a same-origin `Origin` (or Fetch Metadata
+  `same-origin`) in addition to `SameSite` cookies.
+- **Rate limits (D1).** Max. 3 queued/auditing submissions per account and 10
+  per 24 h. Failed dispatches are marked `error` and do not block the queue.
+- **Input limits.** Metadata body < 120 KB; id/version allow-lists; name,
+  summary, description and README length caps.
+- **SSRF protection.** Package and icon links must be public HTTPS URLs without
+  credentials, on standard ports, and cannot point to localhost, private ranges,
+  link-local addresses or metadata hosts. Actions enforces HTTPS on redirects.
+- **Id squatting.** If an id already exists, updates are only accepted when the
+  manifest's `source` matches the submitted GitHub repository.
+- **Immutability.** Published versions cannot be overwritten; `build-index`
+  rejects checksum changes, and the audit rejects duplicate versions.
+- **No free-text HTML.** READMEs are rendered with an escaping Markdown parser;
+  no raw HTML or scripts are passed through.
+- **CSP and headers.** `public/_headers` sets a strict CSP (`script-src 'self'`),
+  `nosniff`, `frame-ancestors 'none'` and a restrictive permissions policy.
+
+---
+
+## Catalog format (unchanged)
+
+| File | Purpose |
 | --- | --- |
-| `packages/<id>/package.json` | **Fuente de verdad.** Manifiesto de cada paquete. |
-| `index.json` | Catálogo v1 generado (AppInstall, `pkm`, web). |
-| `schema/index.json` | Catálogo plano heredado, para clientes antiguos. |
-| `CATALOG.md` | Índice legible generado. |
+| `packages/<id>/package.json` | **Source of truth** for each package |
+| `packages/<id>/README.md` | Optional README, referenced by `metadata.readme` |
+| `index.json` | Generated v1 catalog (AppInstall, `pkm`, web) |
+| `schema/index.json` | Legacy flat catalog for old clients |
+| `CATALOG.md` | Generated human-readable index |
 
-`index.json` y `CATALOG.md` **no se editan a mano**:
+Published assets use immutable GitHub Release URLs with `sha256` and `size`.
+`index.json` and `CATALOG.md` are generated by `npm run build` and must not be
+edited by hand.
 
-```bash
-npm run build      # regenera catálogo y dist/
-npm run validate   # falla si el catálogo no está actualizado
-```
+Maintainers can still publish a package with a pull request and
+`npm run validate`; the audit dashboard is the normal path for external
+developers.
 
-Cada asset lleva `size` y `sha256`; los clientes abortan la instalación si no
-coinciden. Una versión publicada no se puede sobrescribir: cambia el `sha256`
-de un asset ya publicado y el build falla. Para actualizar, sube la versión.
+Want your own repository? Fork
+[`InledGroup/pulsar-repo-template`](https://github.com/InledGroup/pulsar-repo-template)
+or read the [Pulsar Repo Format v1](https://github.com/InledGroup/appinstall/blob/main/docs/PULSAR_REPO_SPEC.md).
+Add it in AppInstall or with `pkm repo add <url-to-index.json> "My repo"`.
 
-## Publicar una app (pull request)
+---
 
-1. Haz fork y crea una rama.
-2. Añade `packages/<id>/package.json` y los archivos junto a él:
-
-   ```json
-   {
-     "id": "com.ejemplo.App",
-     "name": "Mi app",
-     "summary": "Una línea de qué hace.",
-     "type": "deb",
-     "developer": "Tu nombre",
-     "releases": [{
-       "version": "1.0.0",
-       "date": "2026-12-05",
-       "notes": "Primera versión.",
-       "assets": [{"file": "mi-app.deb", "format": "deb", "arch": "x86_64"}]
-     }]
-   }
-   ```
-
-   También se aceptan assets externos (`"url"` + `"sha256"` + `"size"`) y
-   paquetes `flatpak` con `metadata.flatpakref_url`.
-3. Ejecuta `npm run build` y haz commit de `index.json`, `schema/index.json` y
-   `CATALOG.md`.
-4. Abre el PR. GitHub Actions:
-   - ejecuta `validate-pr.yml` (`node scripts/build-index.mjs --check`):
-     manifiestos, checksums e inmutabilidad de versiones;
-   - `submission-review.yml` etiqueta el PR (`submission`, `needs-review`) y
-     comenta los siguientes pasos. Este workflow **no ejecuta código del PR**.
-5. Al fusionar, `publish.yml` reconstruye el catálogo, despliega en Cloudflare
-   Pages y los clientes lo ven al refrescar la fuente.
-
-No se necesita ningún secreto para enviar una propuesta: los PRs de forks se
-validan con un token de solo lectura y ningún workflow ejecuta su código con
-permisos de escritura.
-
-## Añadir un repo de terceros
-
-Cualquiera puede publicar su propio repo estático (mira
-[`InledGroup/pulsar-repo-template`](https://github.com/InledGroup/pulsar-repo-template))
-y los usuarios lo añaden con:
-
-```bash
-pkm repo add https://usuario.github.io/mi-repo/index.json "Mi repo"
-pkm repo refresh
-```
-
-O desde AppInstall → **Fuentes → Añadir fuente**.
-
-## Desarrollo local
-
-```bash
-npm install          # solo para el pipeline de auditoría (scripts/audit.js)
-npm run build        # index.json + dist/
-python3 -m http.server 8080 --directory dist
-```
-
-Abre `http://localhost:8080`. La web lee `index.json` y, si no existe, cae a
-`schema/index.json`.
-
-## Estructura
+## Layout
 
 ```
-packages/            manifiestos + payloads
-assets/icons/        iconos heredados
-web/                 index.html, style.css, app.js
+src/                    Astro pages, layouts, components, catalog loader
+public/                 CSS, client scripts, _headers
+functions/              Pages Functions (auth, submissions, internal callbacks)
+  _lib/                 session, crypto, iccount, GitHub, D1, validation
+migrations/             D1 schema
 scripts/
-  build-index.mjs    valida manifiestos y genera los índices
-  build-site.mjs     ensambla dist/
-  audit.js           auditoría IA/VirusTotal (manual o admin)
-schema/              catálogo heredado + JSON Schema
-.github/workflows/   validate-pr, submission-review, publish, admin-delete
+  build-index.mjs       validates manifests and generates the catalogs
+  audit-submission.mjs  GitHub Actions audit + release + catalog commit
+  dev-api.mjs           local API shim for `npm run dev`
+  audit.js              legacy manual/issue audit
+.github/workflows/      validate-pr, publish, audit-submission, admin-delete
 ```
 
-## Seguridad
+---
 
-- Los repos son no confiables: AppInstall solo ejecuta acciones fijas por tipo
-  de paquete y nunca comandos del repo.
-- Todo payload se descarga a un temporal, se verifica con SHA-256 y solo
-  entonces se instala.
-- Las URLs externas deben ser HTTPS y traer checksum en el manifiesto.
-- El catálogo heredado se mantiene solo por compatibilidad; no acepta checksums,
-  así que los clientes nuevos usan siempre `index.json`.
+## Known limitations
+
+- Iccount does not verify email addresses yet, so an account is identified by
+  its `sub`, not by email.
+- Local publishing requires the real GitHub token and the workflow on the remote
+  repository; the local API reports `publish: false` in `/api/health` otherwise.
+- D1 free tier has daily write limits; abused accounts hit the per-user limits
+  first.
+- The AI review depends on the configured provider; without a key the report
+  states that only static analysis and VirusTotal ran.

@@ -1,0 +1,114 @@
+---
+interface Props { kind: 'update' | 'details'; }
+const { kind } = Astro.props;
+const isUpdate = kind === 'update';
+---
+
+<p class="empty" id="manage-loading">Checking your session…</p>
+<p class="form-error" id="manage-error"></p>
+
+<div class="auth-card" id="manage-gate" hidden>
+  <span class="auth-icon">↗</span>
+  <h1>Sign in to continue</h1>
+  <p>Only the account that owns the package can send updates or edit its details.</p>
+  <a class="cta" href={`/auth/login?next=${isUpdate ? '/update' : '/edit'}`}>Sign in with Iccount</a>
+</div>
+
+<div id="manage-app" data-kind={kind} hidden>
+  <div class="panel">
+    <div class="panel-body">
+      {isUpdate
+        ? <p>Publish a new version of an existing package. The asset is downloaded and audited by GitHub Actions; the package keeps its id, source and history.</p>
+        : <p>Edit the listing without publishing a new version: name, summary, description, README, icon, developer or license. The source repository and package id stay the same.</p>}
+    </div>
+  </div>
+
+  <form class="form" id="manage-form" novalidate>
+    <div class="form-grid">
+      <div class="field full">
+        <label for="manage-package">Package <span class="req">*</span></label>
+        <select id="manage-package" required>
+          <option value="">Loading packages…</option>
+        </select>
+        <span class="hint" id="manage-current"></span>
+      </div>
+
+      {isUpdate ? (
+        <>
+          <div class="field">
+            <label for="manage-version">New version <span class="req">*</span></label>
+            <input id="manage-version" maxlength="64" required placeholder="1.1.0">
+          </div>
+          <div class="field">
+            <label for="manage-asset">Package link <span class="req">*</span></label>
+            <input id="manage-asset" type="url" maxlength="1000" required
+                   placeholder="https://github.com/user/repo/releases/download/v1.1.0/pkg.zip">
+          </div>
+          <div class="field full">
+            <label for="manage-notes">What's new</label>
+            <textarea id="manage-notes" maxlength="2000" placeholder="Changes in this version."></textarea>
+          </div>
+        </>
+      ) : (
+        <>
+          <div class="field">
+            <label for="manage-name">Name <span class="req">*</span></label>
+            <input id="manage-name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="manage-summary">Summary <span class="req">*</span></label>
+            <input id="manage-summary" maxlength="160" required>
+          </div>
+          <div class="field full">
+            <label for="manage-description">Description</label>
+            <textarea id="manage-description" maxlength="8000"></textarea>
+          </div>
+          <div class="field full">
+            <label for="manage-readme">README</label>
+            <textarea id="manage-readme" class="tall" maxlength="60000"
+                      placeholder="Leave empty to keep the current README."></textarea>
+          </div>
+          <div class="field full">
+            <label for="manage-icon">Icon URL</label>
+            <input id="manage-icon" type="url" maxlength="1000">
+          </div>
+          <div class="field">
+            <label for="manage-developer">Developer</label>
+            <input id="manage-developer" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="manage-license">License</label>
+            <input id="manage-license" maxlength="80">
+          </div>
+        </>
+      )}
+
+      <div class="field full">
+        <label for="manage-source">Source repository</label>
+        <input id="manage-source" maxlength="300" readonly>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="cta" type="submit" id="manage-submit">
+        {isUpdate ? 'Send update to audit' : 'Save details'}
+      </button>
+      <span class="hint">The change is audited and committed by GitHub Actions.</span>
+    </div>
+  </form>
+
+  <div class="panel" id="manage-process" hidden>
+    <div class="panel-head">
+      <h2 id="manage-process-title">Submission</h2>
+      <span class="status-pill" id="manage-status"></span>
+    </div>
+    <div class="panel-body">
+      <p id="manage-message"></p>
+      <div class="timeline" id="manage-timeline"></div>
+      <div class="form-actions">
+        <a class="back" id="manage-release" target="_blank" rel="noopener" hidden>View release ↗</a>
+        <a class="back" id="manage-detail" hidden>View package →</a>
+      </div>
+    </div>
+  </div>
+</div>

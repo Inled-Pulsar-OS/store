@@ -1,0 +1,52 @@
+name: Audit submission
+
+# Lo dispara el Worker con repository_dispatch. No se ejecuta código del
+# remitente: solo se descarga y se inspecciona el archivo indicado.
+on:
+  repository_dispatch:
+    types: [pulsar-submission]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: audit-submission-${{ github.event.client_payload.submission_id }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SUBMISSION_ID: ${{ github.event.client_payload.submission_id }}
+      BUNDLE_URL: ${{ github.event.client_payload.bundle_url }}
+      AUDIT_CALLBACK_SECRET: ${{ secrets.AUDIT_CALLBACK_SECRET }}
+      VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install audit dependencies
+        run: npm ci --omit=dev
+
+      - name: Audit, release and catalog update
+        run: node scripts/audit-submission.mjs
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f /tmp/pulsar-audit/summary.md ]; then
+            cat /tmp/pulsar-audit/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi

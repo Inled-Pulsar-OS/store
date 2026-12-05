@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="modal" id="get-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="get-title">
+    <button class="modal-close" id="get-close" aria-label="Cerrar" type="button">
+      <Icon name="x" size={15} />
+    </button>
+    <h2 id="get-title">You need AppInstall</h2>
+    <p>AppInstall is the client that downloads packages from this store, verifies
+    their SHA-256 and installs the app, extension, skill or plugin. The store itself
+    does not install anything.</p>
+    <div class="modal-actions">
+      <a class="cta" href="https://apt.inled.es" target="_blank" rel="noopener">
+        Go to apt.inled.es
+        <Icon name="external-link" size={14} />
+      </a>
+      <a class="cta cta-ghost" href="https://github.com/InledGroup/appinstall"
+         target="_blank" rel="noopener">
+        <Icon name="github" size={15} />
+        AppInstall on GitHub
+      </a>
+    </div>
+  </div>
+</div>

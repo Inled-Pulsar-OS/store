@@ -932,7 +932,7 @@ Respond strictly with a JSON object:
 
     // 8. PUBLICATION & CATALOG COMMIT
     await updateStep('publish', 'running', 'Publishing package asset to GitHub Releases and updating catalog...');
-    const repo = process.env.REPOSITORY || 'Inled-Pulsar-OS/store';
+    const repo = process.env.REPOSITORY || 'InledGroup/store';
     const releaseTag = "packages";
     const publishedFormats = {};
 

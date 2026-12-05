@@ -2,166 +2,12 @@
   "version": 1,
   "updated_at": 1757164400,
   "announcement": {
-    "title": "Publish your App or Plugin on Pulsar Store",
-    "description": "Have an application, GNOME extension or Sayri plugin? Open a pull request and Actions will validate it automatically.",
-    "action_label": "Submit an Application",
-    "action_url": "https://github.com/Inled-Pulsar-OS/store/compare?expand=1"
+    "title": "Publish your app or plugin on the 3pp store",
+    "description": "Sign in with Iccount and submit a public package URL. GitHub Actions audits it automatically before it is listed.",
+    "action_label": "Publish a package",
+    "action_url": "https://store-os.inled.es/publicar"
   },
   "packages": [
-    {
-      "id": "appindicatorsupport@rgcjonas.gmail.com",
-      "type": "gnome_extension",
-      "name": "AppIndicator Support",
-      "description": "Adds AppIndicator, KStatusNotifierItem and legacy system tray icon support to GNOME top panel.",
-      "version": "58",
-      "author": "rgcjonas",
-      "download_url": "https://extensions.gnome.org/extension-data/appindicatorsupportrgcjonas.gmail.com.v58.shell-extension.zip",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/appindicatorsupport@rgcjonas.gmail.com.svg",
-      "demo_urls": [],
-      "github_url": "",
-      "readme_url": "",
-      "promo_url": "",
-      "skill_md": "",
-      "security_report": {
-        "score": 96,
-        "status": "PASSED",
-        "audited_by": "OpenCode Agent + VirusTotal",
-        "summary": "✅ Approved by OpenCode AI:\nSafe D-Bus StatusNotifierItem implementation for GNOME.",
-        "virustotal_detections": 0,
-        "timestamp": 1788255714620
-      },
-      "metadata": {
-        "uuid": "appindicatorsupport@rgcjonas.gmail.com",
-        "shell_versions": [
-          "45",
-          "46",
-          "47"
-        ],
-        "security_report": {
-          "score": 96,
-          "status": "PASSED",
-          "audited_by": "OpenCode Agent + VirusTotal",
-          "summary": "✅ Approved by OpenCode AI:\nSafe D-Bus StatusNotifierItem implementation for GNOME.",
-          "virustotal_detections": 0,
-          "timestamp": 1788255714620
-        }
-      },
-      "formats": {
-        "zip": "https://extensions.gnome.org/extension-data/appindicatorsupportrgcjonas.gmail.com.v58.shell-extension.zip"
-      }
-    },
-    {
-      "id": "blur-my-shell@aunetx",
-      "type": "gnome_extension",
-      "name": "Blur my Shell",
-      "description": "Adds a modern blurred acrylic glass effect to GNOME Shell UI components including the top panel, dock, and overview.",
-      "version": "64",
-      "author": "aunetx",
-      "download_url": "https://extensions.gnome.org/extension-data/blur-my-shellaunetx.v64.shell-extension.zip",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/blur-my-shell@aunetx.svg",
-      "demo_urls": [],
-      "github_url": "",
-      "readme_url": "",
-      "promo_url": "",
-      "skill_md": "",
-      "security_report": {
-        "score": 95,
-        "status": "PASSED",
-        "audited_by": "OpenCode Agent + VirusTotal",
-        "summary": "✅ Approved by OpenCode AI:\nOpen-source GNOME Shell extension audited for clean GJS lifecycle and memory leaks.",
-        "virustotal_detections": 0,
-        "timestamp": 1788255714620
-      },
-      "metadata": {
-        "uuid": "blur-my-shell@aunetx",
-        "shell_versions": [
-          "45",
-          "46",
-          "47"
-        ],
-        "security_report": {
-          "score": 95,
-          "status": "PASSED",
-          "audited_by": "OpenCode Agent + VirusTotal",
-          "summary": "✅ Approved by OpenCode AI:\nOpen-source GNOME Shell extension audited for clean GJS lifecycle and memory leaks.",
-          "virustotal_detections": 0,
-          "timestamp": 1788255714620
-        }
-      },
-      "formats": {
-        "zip": "https://extensions.gnome.org/extension-data/blur-my-shellaunetx.v64.shell-extension.zip"
-      }
-    },
-    {
-      "id": "code_review_assistant",
-      "type": "sayri_skill",
-      "name": "Code Review Skill",
-      "description": "Enables Sayri AI to analyze git diffs, inspect pull requests, identify security vulnerabilities, and propose unit tests.",
-      "version": "1.0.0",
-      "author": "Pulsar Team",
-      "download_url": "",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/code_review_assistant.svg",
-      "demo_urls": [],
-      "github_url": "",
-      "readme_url": "",
-      "promo_url": "",
-      "skill_md": "---\nname: code_review_assistant\ndescription: Performs code reviews, diff inspections, and lint recommendations for Sayri AI.\nversion: 1.0.0\nauthor: Pulsar Team\ncategory: development\n---\n\n# Code Review Assistant Skill\n\nAnalyzes git diffs and code snippets for architecture patterns, performance bottlenecks, and security bugs.\n",
-      "security_report": {
-        "score": 98,
-        "status": "PASSED",
-        "audited_by": "OpenCode Agent + VirusTotal",
-        "summary": "✅ Approved by OpenCode AI:\nDeclarative system prompt skill for programming and code inspection.",
-        "virustotal_detections": 0,
-        "timestamp": 1788255714620
-      },
-      "metadata": {
-        "security_report": {
-          "score": 98,
-          "status": "PASSED",
-          "audited_by": "OpenCode Agent + VirusTotal",
-          "summary": "✅ Approved by OpenCode AI:\nDeclarative system prompt skill for programming and code inspection.",
-          "virustotal_detections": 0,
-          "timestamp": 1788255714620
-        },
-        "raw_content": "---\nname: code_review_assistant\ndescription: Performs code reviews, diff inspections, and lint recommendations for Sayri AI.\nversion: 1.0.0\nauthor: Pulsar Team\ncategory: development\n---\n\n# Code Review Assistant Skill\n\nAnalyzes git diffs and code snippets for architecture patterns, performance bottlenecks, and security bugs.\n"
-      },
-      "formats": {}
-    },
-    {
-      "id": "daily_summary",
-      "type": "sayri_skill",
-      "name": "Daily Summary Skill",
-      "description": "Generates short daily morning briefings, weather hints, agenda digests, and system status reports for Sayri AI on Pulsar OS.",
-      "version": "1.0.0",
-      "author": "Pulsar Team",
-      "download_url": "",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/daily_summary.svg",
-      "demo_urls": [],
-      "github_url": "",
-      "readme_url": "",
-      "promo_url": "",
-      "skill_md": "---\nname: daily_summary\ndescription: Generates short daily morning briefings, weather hints, and agenda digests for Pulsar OS.\nversion: 1.0.0\nauthor: Pulsar Team\ncategory: productivity\n---\n\n# Daily Summary Skill\n\nThis skill provides concise daily summaries for the user upon request or during automated morning briefings.\n\n## Instructions\nWhen the user asks for a daily summary or morning news:\n1. Provide a warm, concise greeting suited for the time of day.\n2. Summarize top priorities and system readiness in 2 to 3 natural sentences.\n3. Keep the tone friendly, helpful, and optimistic.\n",
-      "security_report": {
-        "score": 98,
-        "status": "PASSED",
-        "audited_by": "OpenCode Agent + VirusTotal",
-        "summary": "✅ Approved by OpenCode AI:\nPure markdown prompt instructions with no executable binary payloads.",
-        "virustotal_detections": 0,
-        "timestamp": 1788255714620
-      },
-      "metadata": {
-        "security_report": {
-          "score": 98,
-          "status": "PASSED",
-          "audited_by": "OpenCode Agent + VirusTotal",
-          "summary": "✅ Approved by OpenCode AI:\nPure markdown prompt instructions with no executable binary payloads.",
-          "virustotal_detections": 0,
-          "timestamp": 1788255714620
-        },
-        "raw_content": "---\nname: daily_summary\ndescription: Generates short daily morning briefings, weather hints, and agenda digests for Pulsar OS.\nversion: 1.0.0\nauthor: Pulsar Team\ncategory: productivity\n---\n\n# Daily Summary Skill\n\nThis skill provides concise daily summaries for the user upon request or during automated morning briefings.\n\n## Instructions\nWhen the user asks for a daily summary or morning news:\n1. Provide a warm, concise greeting suited for the time of day.\n2. Summarize top priorities and system readiness in 2 to 3 natural sentences.\n3. Keep the tone friendly, helpful, and optimistic.\n"
-      },
-      "formats": {}
-    },
     {
       "id": "sayri-gateway-discord",
       "type": "sayri_plugin",
@@ -170,7 +16,7 @@
       "version": "1.1.0",
       "author": "jaimegh-es",
       "download_url": "https://github.com/Inled-Pulsar-OS/packages/releases/download/v1.1.0/sayri-gateway-discord.zip",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/sayri-gateway-discord.png",
+      "icon_url": "https://hosted.inled.es/cdn/sayri-gateway-discord.png",
       "demo_urls": [],
       "github_url": "https://github.com/Inled-Pulsar-OS/packages",
       "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-discord/README.md",
@@ -195,46 +41,12 @@
           "virustotal_detections": 0,
           "timestamp": 1788255714620
         },
-        "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-discord/README.md"
+        "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-discord/README.md",
+        "readme": "packages/sayri-gateway-discord/README.md"
       },
       "formats": {
         "zip": "https://github.com/Inled-Pulsar-OS/packages/releases/download/v1.1.0/sayri-gateway-discord.zip"
       }
-    },
-    {
-      "id": "org.mozilla.firefox",
-      "type": "flatpak",
-      "name": "Mozilla Firefox",
-      "description": "Fast, private, and independent web browser by Mozilla Foundation.",
-      "version": "135.0",
-      "author": "Mozilla",
-      "download_url": "",
-      "icon_url": "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/org.mozilla.firefox.png",
-      "demo_urls": [],
-      "github_url": "",
-      "readme_url": "",
-      "promo_url": "",
-      "skill_md": "",
-      "security_report": {
-        "score": 100,
-        "status": "PASSED",
-        "audited_by": "Flathub + OpenCode",
-        "summary": "✅ Approved by Flathub Security Pipeline & OpenCode AI:\nOfficial sandbox verification passed with GPG signature validation.",
-        "virustotal_detections": 0,
-        "timestamp": 1788255714620
-      },
-      "metadata": {
-        "flatpakref_url": "https://dl.flathub.org/repo/appstream/org.mozilla.firefox.flatpakref",
-        "security_report": {
-          "score": 100,
-          "status": "PASSED",
-          "audited_by": "Flathub + OpenCode",
-          "summary": "✅ Approved by Flathub Security Pipeline & OpenCode AI:\nOfficial sandbox verification passed with GPG signature validation.",
-          "virustotal_detections": 0,
-          "timestamp": 1788255714620
-        }
-      },
-      "formats": {}
     },
     {
       "id": "com.ios-notes.app",
@@ -243,8 +55,8 @@
       "description": "iOS-style Notes app for Linux. Features a clean, minimal interface with folder/tag organization, favorites, search, dark mode, and rich text editing. Built with Electron.",
       "version": "1.1.0",
       "author": "ggg610523-lab",
-      "download_url": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/com.ios-notes.app.deb",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/com.ios-notes.app.png",
+      "download_url": "https://github.com/InledGroup/store/releases/download/packages/com.ios-notes.app.deb",
+      "icon_url": "",
       "demo_urls": [],
       "github_url": "https://github.com/ggg610523-lab/notes",
       "readme_url": "",
@@ -261,7 +73,7 @@
       "metadata": {
         "shell_versions": [],
         "sandbox_level": "LEVEL_1_READ_ONLY",
-        "flatpakref_url": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/com.ios-notes.app.flatpak",
+        "flatpakref_url": "https://github.com/InledGroup/store/releases/download/packages/com.ios-notes.app.flatpak",
         "security_report": {
           "score": 85,
           "status": "PASSED",
@@ -269,47 +81,13 @@
           "summary": "✅ Approved by OpenCode AI (OpenCode (openai/gpt-oss-120b) - Score: 85/100):\nThe files contain standard configuration data without suspicious commands or external references. The update YAML, Vulkan ICD JSON, and desktop entry follow typical formats and do not expose obvious security vulnerabilities.",
           "virustotal_detections": 0,
           "timestamp": 1789242459497
-        }
+        },
+        "readme": "packages/com.ios-notes.app/README.md"
       },
       "formats": {
-        "deb": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/com.ios-notes.app.deb",
-        "arch": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/com.ios-notes.app.pkg.tar.zst"
+        "deb": "https://github.com/InledGroup/store/releases/download/packages/com.ios-notes.app.deb",
+        "arch": "https://github.com/InledGroup/store/releases/download/packages/com.ios-notes.app.pkg.tar.zst"
       }
-    },
-    {
-      "id": "md.obsidian.Obsidian",
-      "type": "flatpak",
-      "name": "Obsidian",
-      "description": "Powerful and extensible knowledge base and Markdown note taking app.",
-      "version": "1.7.7",
-      "author": "Dynalist Inc.",
-      "download_url": "",
-      "icon_url": "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/md.obsidian.Obsidian.png",
-      "demo_urls": [],
-      "github_url": "",
-      "readme_url": "",
-      "promo_url": "",
-      "skill_md": "",
-      "security_report": {
-        "score": 100,
-        "status": "PASSED",
-        "audited_by": "Flathub + OpenCode",
-        "summary": "✅ Approved by Flathub Security Pipeline & OpenCode AI:\nVerified upstream binary with sandboxed local filesystem isolation.",
-        "virustotal_detections": 0,
-        "timestamp": 1788255714620
-      },
-      "metadata": {
-        "flatpakref_url": "https://dl.flathub.org/repo/appstream/md.obsidian.Obsidian.flatpakref",
-        "security_report": {
-          "score": 100,
-          "status": "PASSED",
-          "audited_by": "Flathub + OpenCode",
-          "summary": "✅ Approved by Flathub Security Pipeline & OpenCode AI:\nVerified upstream binary with sandboxed local filesystem isolation.",
-          "virustotal_detections": 0,
-          "timestamp": 1788255714620
-        }
-      },
-      "formats": {}
     },
     {
       "id": "sayri-prismml",
@@ -318,8 +96,8 @@
       "description": "Prism ML Server",
       "version": "0.1.3",
       "author": "jaimegh-es",
-      "download_url": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/sayri-prismml.zip",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/sayri-prismml.png",
+      "download_url": "https://github.com/InledGroup/store/releases/download/packages/sayri-prismml.zip",
+      "icon_url": "https://hosted.inled.es/cdn/sayri-prismml.png",
       "demo_urls": [],
       "github_url": "https://github.com/Inled-Pulsar-OS/packages",
       "readme_url": "",
@@ -343,10 +121,11 @@
           "summary": "✅ Approved by OpenCode AI (OpenCode Agent (opencode.ai) - Score: 96/100):\nNo backdoors, credential exfiltration, or destructive commands found. Downloads are pinned to a fixed GitHub release tag with hardcoded per-asset SHA256 digests (refused if a checksum is missing) and HF model downloads are verified against LFS OIDs; subprocess calls use arg lists (no shell), and host/port/args are validated. All network traffic targets only HuggingFace, the pinned GitHub release, and loopback endpoints, with binaries/models confined to ~/.local/share/sayri and the server/panel bound to 127.0.0.1 by default. Minor residual notes: it executes a third-party llama-server binary (mitigated by pinned checksums) and the loopback HTTP panel has no auth/CSRF protection, though its actions are non-destructive and sandbox_level LEVEL_3_HOST_USER with capabilities run_local_process/http_server is appropriate.",
           "virustotal_detections": 0,
           "timestamp": 1789328632145
-        }
+        },
+        "readme": "packages/sayri-prismml/README.md"
       },
       "formats": {
-        "zip": "https://github.com/Inled-Pulsar-OS/store/releases/download/packages/sayri-prismml.zip"
+        "zip": "https://github.com/InledGroup/store/releases/download/packages/sayri-prismml.zip"
       }
     },
     {
@@ -357,7 +136,7 @@
       "version": "1.1.0",
       "author": "jaimegh-es",
       "download_url": "https://github.com/Inled-Pulsar-OS/packages/releases/download/v1.1.0/sayri-gateway-telegram.zip",
-      "icon_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/store/main/assets/icons/sayri-gateway-telegram.png",
+      "icon_url": "https://hosted.inled.es/cdn/sayri-gateway-telegram.png",
       "demo_urls": [],
       "github_url": "https://github.com/Inled-Pulsar-OS/packages",
       "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-telegram/README.md",
@@ -383,7 +162,8 @@
           "virustotal_detections": 0,
           "timestamp": 1788188792394
         },
-        "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-telegram/README.md"
+        "readme_url": "https://raw.githubusercontent.com/Inled-Pulsar-OS/packages/main/plugins/sayri-gateway-telegram/README.md",
+        "readme": "packages/sayri-gateway-telegram/README.md"
       },
       "formats": {
         "zip": "https://github.com/Inled-Pulsar-OS/packages/releases/download/v1.1.0/sayri-gateway-telegram.zip"

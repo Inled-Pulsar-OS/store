@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ManagePanel from '../components/ManagePanel.astro';
+---
+
+<BaseLayout title="Send an update — 3pp store">
+  <section class="view account-view">
+    <h1 class="page-title">Send an update</h1>
+    <ManagePanel kind="update" />
+  </section>
+  <script is:inline src="/manage.js"></script>
+</BaseLayout>
