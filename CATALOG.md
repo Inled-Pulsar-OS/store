@@ -4,7 +4,7 @@ Generated from `packages/*/package.json` — 5 packages.
 
 | Package | Version | Type | Developer |
 | --- | --- | --- | --- |
-| **CodexBar** (`codexbar@inled.es`) | 1.0.5 | gnome-extension | jaimegh-es |
+| **CodexBar** (`codexbar@inled.es`) | 1.0.8 | gnome-extension | jaimegh-es |
 | **Discord Bot Gateway** (`sayri-gateway-discord`) | 1.1.0 | sayri-plugin | jaimegh-es |
 | **Notes** (`com.ios-notes.app`) | 1.1.0 | flatpak | ggg610523-lab |
 | **Prism ML Server** (`sayri-prismml`) | 0.1.3 | sayri-plugin | jaimegh-es |

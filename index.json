@@ -11,6 +11,21 @@
       "type": "gnome-extension",
       "releases": [
         {
+          "version": "1.0.8",
+          "channel": "stable",
+          "assets": [
+            {
+              "url": "https://github.com/InledGroup/store/releases/download/codexbar-inled.es-v1.0.8/codexbar-inled.es-1.0.8.bin",
+              "format": "zip",
+              "arch": "all",
+              "size": 101589,
+              "sha256": "5152e9b3cd32148b98b122ecbcf343d593ba2257cbe55ca1e51077bd9fdf33bf"
+            }
+          ],
+          "date": "2026-12-06",
+          "notes": "Verify VirusTotal + AI review audit"
+        },
+        {
           "version": "1.0.5",
           "channel": "stable",
           "assets": [
@@ -33,17 +48,17 @@
       "metadata": {
         "security_report": {
           "status": "PASSED",
-          "score": 84,
-          "audited_by": "GitHub Actions + static analysis",
-          "summary": "Approved: no blocking issues found.\n\n- PASS — Submission data: Received CodexBar 1.0.5\n- PASS — Identifier: codexbar@inled.es\n- PASS — Package type: gnome-extension\n- PASS — Package download: 99.2 KB from release-assets.githubusercontent.com\n- PASS — SHA-256: ea34d648f144988cabe482e43bcd0b605f0e0a9e5768f425a4a9699e4b98a72b\n- PASS — Package format: zip\n- PASS — Archive entries: 51 entries\n- PASS — Safe paths: No absolute paths or path traversal\n- PASS — Sensitive file names: None found\n- PASS — Script review: 19 files inspected, no dangerous patterns\n- WARN — VirusTotal: Hash not known to VirusTotal\n- WARN — AI review: Provider failed: HTTP 404",
-          "virustotal_detections": null,
-          "timestamp": 1796555951803,
+          "score": 100,
+          "audited_by": "GitHub Actions + static analysis + VirusTotal + AI review",
+          "summary": "Approved: no blocking issues found.\n\n- PASS — Submission data: Received CodexBar 1.0.8\n- PASS — Identifier: codexbar@inled.es\n- PASS — Package type: gnome-extension\n- PASS — Package download: 99.2 KB from release-assets.githubusercontent.com\n- PASS — SHA-256: 5152e9b3cd32148b98b122ecbcf343d593ba2257cbe55ca1e51077bd9fdf33bf\n- PASS — Package format: zip\n- PASS — Archive entries: 51 entries\n- PASS — Safe paths: No absolute paths or path traversal\n- PASS — Sensitive file names: None found\n- PASS — Script review: 19 files inspected, no dangerous patterns\n- PASS — VirusTotal: No detections\n- PASS — AI review: The package implements a GNOME extension that fetches usage data from various services via legitimate subprocess calls and HTTP requests. It dynamically resolves the codexbar binary, sanitizes environment paths, and uses authenticated cookies only for intended API endpoints. No backdoors, credential theft, destructive commands, or obfuscation techniques are present. The code follows standard patterns and respects user settings, indicating a safe submission.",
+          "virustotal_detections": 0,
+          "timestamp": 1796557019345,
           "checks": [
             {
               "id": "bundle",
               "label": "Submission data",
               "status": "ok",
-              "detail": "Received CodexBar 1.0.5"
+              "detail": "Received CodexBar 1.0.8"
             },
             {
               "id": "id",
@@ -67,7 +82,7 @@
               "id": "sha256",
               "label": "SHA-256",
               "status": "ok",
-              "detail": "ea34d648f144988cabe482e43bcd0b605f0e0a9e5768f425a4a9699e4b98a72b"
+              "detail": "5152e9b3cd32148b98b122ecbcf343d593ba2257cbe55ca1e51077bd9fdf33bf"
             },
             {
               "id": "format",
@@ -102,14 +117,14 @@
             {
               "id": "virustotal",
               "label": "VirusTotal",
-              "status": "warn",
-              "detail": "Hash not known to VirusTotal"
+              "status": "ok",
+              "detail": "No detections"
             },
             {
               "id": "ai",
               "label": "AI review",
-              "status": "warn",
-              "detail": "Provider failed: HTTP 404"
+              "status": "ok",
+              "detail": "The package implements a GNOME extension that fetches usage data from various services via legitimate subprocess calls and HTTP requests. It dynamically resolves the codexbar binary, sanitizes environment paths, and uses authenticated cookies only for intended API endpoints. No backdoors, credential theft, destructive commands, or obfuscation techniques are present. The code follows standard patterns and respects user settings, indicating a safe submission."
             }
           ]
         },
@@ -281,7 +296,7 @@
       "icon": "https://hosted.inled.es/cdn/sayri-gateway-telegram.png"
     }
   ],
-  "updated_at": "2026-12-06T11:32:21Z",
+  "updated_at": "2026-12-06T11:37:04Z",
   "description": "Official repository of apps, GNOME extensions and Sayri skills for Pulsar OS.",
   "homepage": "https://store-os.inled.es"
 }
