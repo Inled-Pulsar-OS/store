@@ -107,7 +107,7 @@ export function validateSubmission(
 
   const description = readString(body.description, 8000);
   const readme = readString(body.readme, 60000);
-  if (kind !== 'details' && !description && !readme) {
+  if (kind === 'new' && !description && !readme) {
     return { error: 'Add a description or a README.' };
   }
 
