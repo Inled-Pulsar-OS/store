@@ -94,7 +94,7 @@ export async function onRequestPost(context: HandlerContext): Promise<Response> 
   if ('error' in validated) return fail(400, validated.error);
   const { data } = validated;
 
-  if (data.kind === 'new' && !admin) {
+  if (data.kind === 'new') {
     const profile = await profileByUser(env, user.id);
     data.developer = profile?.handle || user.name || user.iccount_sub;
   }

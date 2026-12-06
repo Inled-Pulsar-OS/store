@@ -14,7 +14,7 @@
       "name": "CodexBar",
       "description": "Shows AI provider usage in the GNOME panel.",
       "version": "1.0.5",
-      "author": "Jaime González Herráiz",
+      "author": "jaimegh-es",
       "download_url": "https://github.com/InledGroup/store/releases/download/codexbar-inled.es-v1.0.5/codexbar-inled.es-1.0.5.bin",
       "icon_url": "https://hosted.inled.es/codexbar-logo.png",
       "demo_urls": [],

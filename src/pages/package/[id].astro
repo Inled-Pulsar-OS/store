@@ -35,7 +35,6 @@ const developerHandle = pkg.developer
 
 const facts = [
   audit ? { label: 'Security', value: `${audit.score}/100`, small: audit.status || '' } : null,
-  { label: 'Classification', value: pkg.typeLabel, small: pkg.type },
   { label: 'Category', value: pkg.category },
   pkg.developer ? { label: 'Developer', value: pkg.developer } : null,
   pkg.version ? { label: 'Version', value: pkg.version } : null,
@@ -98,11 +97,6 @@ const facts = [
           ))}
         </div>
       )}
-
-      <div class="platform">
-        <Icon name="monitor" size={18} strokeWidth={1.7} />
-        {pkg.platformLabel}
-      </div>
 
       <div class="pkg-body">
         <article>

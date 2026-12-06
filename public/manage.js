@@ -43,9 +43,14 @@
       target.append(waiting);
       return;
     }
-    for (const event of events) {
+    const inProgress = submission.status === 'queued' || submission.status === 'auditing';
+    events.forEach((event, idx) => {
+      const isLast = idx === events.length - 1;
+      const stateClass = inProgress && isLast
+        ? 'active'
+        : (event.status === 'fail' ? 'fail' : event.status === 'warn' ? 'warn' : 'ok');
       const row = document.createElement('div');
-      row.className = `timeline-row ${String(event.status || 'info')}`;
+      row.className = `timeline-row ${stateClass}`;
       const dot = document.createElement('span');
       dot.className = 'timeline-dot';
       const copy = document.createElement('div');
@@ -58,7 +63,7 @@
       copy.append(title, body);
       row.append(dot, copy, time);
       target.append(row);
-    }
+    });
   };
 
   const render = (submission) => {
@@ -74,6 +79,9 @@
     else message.textContent = submission.error || 'The audit failed. Try again later.';
 
     renderEvents(submission);
+
+    const support = $('#manage-support');
+    if (support) support.hidden = submission.status !== 'error';
 
     const release = $('#manage-release');
     if (submission.release_url) {

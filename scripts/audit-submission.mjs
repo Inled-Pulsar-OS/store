@@ -456,6 +456,26 @@ async function virusTotal() {
   }
 }
 
+async function pickModel(modelsUrl, key, preferred, fallback) {
+  try {
+    const res = await fetch(modelsUrl, {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) return fallback;
+    const data = await res.json();
+    const ids = (Array.isArray(data?.data) ? data.data : [])
+      .map((m) => String(m?.id || ''))
+      .filter((id) => id && !/whisper|tts|guard|embed|vision|rerank/i.test(id));
+    for (const pat of preferred) {
+      const hit = ids.find((id) => pat.test(id));
+      if (hit) return hit;
+    }
+    return ids[0] || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 async function aiReview(snippets) {
   const prompt = [
     'You are auditing a package submitted to the Pulsar Store.',
@@ -479,20 +499,32 @@ async function aiReview(snippets) {
     });
   }
   if (process.env.GROQ_API_KEY) {
+    const groqModel = await pickModel(
+      'https://api.groq.com/openai/v1/models',
+      process.env.GROQ_API_KEY,
+      [/gpt-oss-120b/i, /llama-3\.3/i, /llama-3\.1-8b/i, /qwen/i, /llama/i],
+      'llama-3.1-8b-instant',
+    );
     providers.push({
-      name: 'Groq',
+      name: `Groq (${groqModel})`,
       url: 'https://api.groq.com/openai/v1/chat/completions',
       key: process.env.GROQ_API_KEY,
-      model: 'llama-3.3-70b-versatile',
+      model: groqModel,
       jsonMode: true,
     });
   }
   if (process.env.NVIDIA_API_KEY) {
+    const nvidiaModel = await pickModel(
+      'https://integrate.api.nvidia.com/v1/models',
+      process.env.NVIDIA_API_KEY,
+      [/gpt-oss-120b/i, /llama-3\.3/i, /llama-3\.1-70b/i, /qwen/i, /llama/i],
+      'meta/llama-3.1-70b-instruct',
+    );
     providers.push({
-      name: 'NVIDIA',
+      name: `NVIDIA (${nvidiaModel})`,
       url: 'https://integrate.api.nvidia.com/v1/chat/completions',
       key: process.env.NVIDIA_API_KEY,
-      model: 'meta/llama-3.3-70b-instruct',
+      model: nvidiaModel,
       jsonMode: false,
     });
   }

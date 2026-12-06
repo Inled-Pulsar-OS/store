@@ -211,11 +211,15 @@
     for (const el of cell.querySelectorAll('.cell-name, .cell-sub')) {
       const overflow = el.scrollWidth - el.clientWidth;
       if (overflow > 4) {
-        el.style.setProperty('--marquee-shift', `-${overflow + 8}px`);
+        const dist = overflow + 8;
+        const duration = Math.max(4, dist / 22);
+        el.style.setProperty('--marquee-shift', `-${dist}px`);
+        el.style.setProperty('--marquee-duration', `${duration.toFixed(2)}s`);
         el.classList.add('is-overflowing');
       } else {
         el.classList.remove('is-overflowing');
         el.style.removeProperty('--marquee-shift');
+        el.style.removeProperty('--marquee-duration');
       }
     }
   };

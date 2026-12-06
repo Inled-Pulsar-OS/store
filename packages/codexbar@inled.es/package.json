@@ -3,7 +3,7 @@
   "name": "CodexBar",
   "summary": "Shows AI provider usage in the GNOME panel.",
   "type": "gnome-extension",
-  "developer": "Jaime González Herráiz",
+  "developer": "jaimegh-es",
   "license": "MIT",
   "icon": "https://hosted.inled.es/codexbar-logo.png",
   "source": "https://github.com/InledGroup/codexbar-gnome",

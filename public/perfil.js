@@ -151,6 +151,17 @@
     if (profile?.bio_html) {
       $('#profile-bio').innerHTML = profile.bio_html;
       $('#profile-bio-panel').hidden = false;
+    } else if (!profile) {
+      const bioEl = $('#profile-bio');
+      bioEl.textContent = '';
+      const p = document.createElement('p');
+      p.append('This creator profile has not been claimed yet. Are you the author? Write to ');
+      const mail = document.createElement('a');
+      mail.href = 'mailto:hi@inled.es';
+      mail.textContent = 'hi@inled.es';
+      p.append(mail, ' to claim your profile.');
+      bioEl.append(p);
+      $('#profile-bio-panel').hidden = false;
     }
 
     const avatar = $('#profile-avatar');
