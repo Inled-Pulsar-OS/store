@@ -455,7 +455,8 @@ body.has-moved-banner .shell { height: calc(100vh - 37px); }
   gap: 48px;
   padding-top: 26px;
 }
-.prose { font-size: 14px; color: var(--secondary); }
+.pkg-body > article { min-width: 0; max-width: 100%; }
+.prose { font-size: 14px; color: var(--secondary); min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 .pkg-section { margin: 0 0 34px; }
 .pkg-section > h2 {
   margin: 0 0 14px;
@@ -503,7 +504,7 @@ body.has-moved-banner .shell { height: calc(100vh - 37px); }
   color: var(--secondary);
 }
 .prose hr { border: 0; border-top: 1px solid var(--hairline); margin: 20px 0; }
-.prose img { border-radius: 10px; margin: 6px 0 14px; }
+.prose img { max-width: 100%; height: auto; border-radius: 10px; margin: 6px 0 14px; }
 .section-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin-bottom: 14px;
@@ -551,6 +552,9 @@ body.has-moved-banner .shell { height: calc(100vh - 37px); }
   width: 14px; height: 14px; flex: 0 0 auto;
   color: var(--secondary);
 }
+.side-card { min-width: 0; max-width: 100%; overflow: hidden; }
+.side-card dl { min-width: 0; }
+.side-card dd { min-width: 0; overflow-wrap: anywhere; }
 .side-source { margin: 12px 0 0; }
 .side-card dd small {
   display: block;
@@ -721,19 +725,21 @@ body.has-moved-banner .shell { height: calc(100vh - 37px); }
   .sidebar .side-search { display: none; }
   .main { overflow: visible; }
   .view { padding: 24px 20px 70px; }
-  .pkg-hero { padding: 30px 20px; }
-  .facts { padding: 14px 20px; }
-  .pkg-inner { padding: 0 20px; }
-  .pkg-body { grid-template-columns: 1fr; gap: 26px; }
+  .view.view-pkg { padding: 0 0 70px; }
+  .pkg-hero { width: 100%; padding: 30px 20px; }
+  .facts { width: 100%; padding: 14px 20px; }
+  .pkg-inner { width: 100%; padding: 0 20px; }
+  .pkg-body { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .pkg-icon { width: 110px; height: 110px; border-radius: 26px; }
   .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
   .view { padding: 18px 14px 64px; }
+  .view.view-pkg { padding: 0 0 64px; }
   .page-title { font-size: 24px; }
   .cat-grid, .cell-grid { grid-template-columns: 1fr; }
-  .pkg-hero { flex-wrap: wrap; gap: 16px; min-height: 0; padding: 22px 16px; }
+  .pkg-hero { flex-wrap: wrap; gap: 16px; min-height: 0; padding: 24px 16px; }
   .pkg-icon { width: 84px; height: 84px; border-radius: 20px; }
   .pkg-head h1 { font-size: 22px; }
   .pkg-buy { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; }
@@ -742,7 +748,9 @@ body.has-moved-banner .shell { height: calc(100vh - 37px); }
   .pkg-inner { padding: 0 14px; }
   .panel-head { flex-wrap: wrap; padding: 14px 16px; }
   .panel-body { padding: 16px; }
-  .sub-row { flex-direction: column; align-items: flex-start; padding: 14px 16px; }
+  .profile-card { padding: 16px; gap: 12px; }
+  .profile-copy { flex: 1 1 180px; }
+  .sub-row { flex-direction: column; align-items: flex-start; padding: 14px 16px; gap: 8px; }
   .shots img { height: 210px; }
 }
 
@@ -770,26 +778,27 @@ body.has-moved-banner .shell { height: calc(100vh - 37px); }
 .auth-fine { margin-top: 16px !important; font-size: 11.5px !important; color: var(--tertiary) !important; }
 
 .profile-card {
-  display: flex; align-items: center; gap: 16px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px;
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
   padding: 18px 20px;
 }
 .avatar {
-  width: 46px; height: 46px; border-radius: 50%;
+  width: 46px; height: 46px; border-radius: 50%; flex: 0 0 auto;
   display: grid; place-items: center;
   background: var(--surface-2);
   color: var(--secondary);
   font-weight: 600; overflow: hidden;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
-.profile-copy { flex: 1; min-width: 0; }
+.profile-copy { flex: 1 1 200px; min-width: 0; }
 .profile-copy h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .profile-copy p { margin: 2px 0 0; font-size: 12.5px; color: var(--secondary); overflow-wrap: anywhere; }
 .profile-card .ghost {
   border: 0; background: var(--surface-2); color: var(--secondary);
-  border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer;
+  border-radius: 999px; padding: 7px 14px; font-size: 12px; cursor: pointer;
+  white-space: nowrap; flex: 0 0 auto;
 }
 .profile-card .ghost:hover { color: var(--text); }
 
