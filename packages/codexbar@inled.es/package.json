@@ -1,0 +1,113 @@
+{
+  "id": "codexbar@inled.es",
+  "name": "CodexBar",
+  "summary": "Shows AI provider usage in the GNOME panel.",
+  "type": "gnome-extension",
+  "developer": "Jaime González Herráiz",
+  "license": "MIT",
+  "icon": "https://hosted.inled.es/codexbar-logo.png",
+  "source": "https://github.com/InledGroup/codexbar-gnome",
+  "homepage": "https://github.com/InledGroup/codexbar-gnome",
+  "metadata": {
+    "security_report": {
+      "status": "PASSED",
+      "score": 84,
+      "audited_by": "GitHub Actions + static analysis",
+      "summary": "Approved: no blocking issues found.\n\n- PASS — Submission data: Received CodexBar 1.0.5\n- PASS — Identifier: codexbar@inled.es\n- PASS — Package type: gnome-extension\n- PASS — Package download: 99.2 KB from release-assets.githubusercontent.com\n- PASS — SHA-256: ea34d648f144988cabe482e43bcd0b605f0e0a9e5768f425a4a9699e4b98a72b\n- PASS — Package format: zip\n- PASS — Archive entries: 51 entries\n- PASS — Safe paths: No absolute paths or path traversal\n- PASS — Sensitive file names: None found\n- PASS — Script review: 19 files inspected, no dangerous patterns\n- WARN — VirusTotal: Hash not known to VirusTotal\n- WARN — AI review: Provider failed: HTTP 404",
+      "virustotal_detections": null,
+      "timestamp": 1796555951803,
+      "checks": [
+        {
+          "id": "bundle",
+          "label": "Submission data",
+          "status": "ok",
+          "detail": "Received CodexBar 1.0.5"
+        },
+        {
+          "id": "id",
+          "label": "Identifier",
+          "status": "ok",
+          "detail": "codexbar@inled.es"
+        },
+        {
+          "id": "type",
+          "label": "Package type",
+          "status": "ok",
+          "detail": "gnome-extension"
+        },
+        {
+          "id": "download",
+          "label": "Package download",
+          "status": "ok",
+          "detail": "99.2 KB from release-assets.githubusercontent.com"
+        },
+        {
+          "id": "sha256",
+          "label": "SHA-256",
+          "status": "ok",
+          "detail": "ea34d648f144988cabe482e43bcd0b605f0e0a9e5768f425a4a9699e4b98a72b"
+        },
+        {
+          "id": "format",
+          "label": "Package format",
+          "status": "ok",
+          "detail": "zip"
+        },
+        {
+          "id": "entries",
+          "label": "Archive entries",
+          "status": "ok",
+          "detail": "51 entries"
+        },
+        {
+          "id": "paths",
+          "label": "Safe paths",
+          "status": "ok",
+          "detail": "No absolute paths or path traversal"
+        },
+        {
+          "id": "sensitive",
+          "label": "Sensitive file names",
+          "status": "ok",
+          "detail": "None found"
+        },
+        {
+          "id": "patterns",
+          "label": "Script review",
+          "status": "ok",
+          "detail": "19 files inspected, no dangerous patterns"
+        },
+        {
+          "id": "virustotal",
+          "label": "VirusTotal",
+          "status": "warn",
+          "detail": "Hash not known to VirusTotal"
+        },
+        {
+          "id": "ai",
+          "label": "AI review",
+          "status": "warn",
+          "detail": "Provider failed: HTTP 404"
+        }
+      ]
+    },
+    "readme": "packages/codexbar@inled.es/README.md"
+  },
+  "releases": [
+    {
+      "version": "1.0.5",
+      "channel": "stable",
+      "date": "2026-12-06",
+      "notes": "Release v1.0.5",
+      "assets": [
+        {
+          "url": "https://github.com/InledGroup/store/releases/download/codexbar-inled.es-v1.0.5/codexbar-inled.es-1.0.5.bin",
+          "format": "zip",
+          "arch": "all",
+          "size": 101589,
+          "sha256": "ea34d648f144988cabe482e43bcd0b605f0e0a9e5768f425a4a9699e4b98a72b"
+        }
+      ]
+    }
+  ]
+}
