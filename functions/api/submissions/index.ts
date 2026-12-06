@@ -160,7 +160,9 @@ export async function onRequestPost(context: HandlerContext): Promise<Response> 
       { id, exp: Math.floor(Date.now() / 1000) + 2 * 60 * 60 },
       env.AUDIT_CALLBACK_SECRET,
     );
-    const bundleUrl = `${siteOrigin(request, env)}/api/internal/bundle?token=${encodeURIComponent(token)}`;
+    const reqOrigin = new URL(request.url).origin;
+    const internalOrigin = reqOrigin.endsWith('.pages.dev') ? reqOrigin : 'https://pulsar-store.pages.dev';
+    const bundleUrl = `${internalOrigin}/api/internal/bundle?token=${encodeURIComponent(token)}`;
     await dispatchSubmission(env, id, bundleUrl);
   } catch (error) {
     console.error('submission failed', error);

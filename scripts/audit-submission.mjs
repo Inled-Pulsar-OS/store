@@ -68,20 +68,32 @@ async function callback(status, payload = {}) {
   const signature = createHmac('sha256', SECRET).update(body).digest('base64url');
 
   let lastError = null;
+  const targets = [CALLBACK_URL];
+  try {
+    const parsed = new URL(CALLBACK_URL);
+    if (parsed.hostname === '3pp.inled.es' || parsed.hostname === 'store-os.inled.es') {
+      targets.push(`https://pulsar-store.pages.dev${parsed.pathname}${parsed.search}`);
+    }
+  } catch { /* ignore */ }
+
   for (let attempt = 1; attempt <= 4; attempt += 1) {
-    try {
-      const response = await fetch(CALLBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-pulsar-signature': signature,
-        },
-        body,
-      });
-      if (response.ok) return;
-      lastError = new Error(`callback HTTP ${response.status}`);
-    } catch (error) {
-      lastError = error;
+    for (const target of targets) {
+      try {
+        const response = await fetch(target, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'User-Agent': 'pulsar-store-audit/1.0',
+            'x-pulsar-signature': signature,
+          },
+          body,
+        });
+        if (response.ok) return;
+        lastError = new Error(`callback HTTP ${response.status}`);
+        if (response.status !== 403) break;
+      } catch (error) {
+        lastError = error;
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
   }
@@ -109,8 +121,18 @@ async function fetchBundle() {
   if (!SUBMISSION_ID || !BUNDLE_URL) throw new Error('Missing dispatch payload');
   const url = new URL(BUNDLE_URL);
   if (url.protocol !== 'https:') throw new Error('Bundle URL must be https');
-  const response = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error(`Bundle HTTP ${response.status}`);
+  const targets = [url.toString()];
+  if (url.hostname === '3pp.inled.es' || url.hostname === 'store-os.inled.es') {
+    targets.push(`https://pulsar-store.pages.dev${url.pathname}${url.search}`);
+  }
+  let response = null;
+  for (const target of targets) {
+    response = await fetch(target, {
+      headers: { Accept: 'application/json', 'User-Agent': 'pulsar-store-audit/1.0' },
+    });
+    if (response.ok || response.status !== 403) break;
+  }
+  if (!response || !response.ok) throw new Error(`Bundle HTTP ${response?.status || 'unknown'}`);
   const payload = await response.json();
   submission = payload.submission;
   if (!submission || typeof submission !== 'object') throw new Error('Invalid bundle');
