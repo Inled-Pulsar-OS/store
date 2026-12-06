@@ -5,7 +5,8 @@ description: Publish and automate releases for Linux apps, GNOME extensions, and
 
 # 3pp Store — Developer & CI/CD Integration Skill
 
-Base URL: `https://3pp.inled.es`
+Web Store: `https://3pp.inled.es`
+CI/CD API Base URL: `https://pulsar-store.pages.dev`
 Catalog JSON (Pulsar Repo v1): `https://3pp.inled.es/index.json`
 
 ## 1. Publishing your first package
@@ -68,10 +69,10 @@ For `kind: update`, `name`, `type`, `summary`, `description`, `license`, `icon`,
 
 ### Submit an update or new package
 
-`POST https://3pp.inled.es/api/submissions`
+`POST https://pulsar-store.pages.dev/api/submissions`
 
 ```bash
-curl -sS -X POST https://3pp.inled.es/api/submissions \
+curl -sS -X POST https://pulsar-store.pages.dev/api/submissions \
   -H "Authorization: Bearer $PULSAR_3PP_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -85,10 +86,10 @@ curl -sS -X POST https://3pp.inled.es/api/submissions \
 
 ### Poll submission status
 
-`GET https://3pp.inled.es/api/submissions/<SUBMISSION_UUID>`
+`GET https://pulsar-store.pages.dev/api/submissions/<SUBMISSION_UUID>`
 
 ```bash
-curl -sS https://3pp.inled.es/api/submissions/<SUBMISSION_UUID> \
+curl -sS https://pulsar-store.pages.dev/api/submissions/<SUBMISSION_UUID> \
   -H "Authorization: Bearer $PULSAR_3PP_TOKEN"
 ```
 

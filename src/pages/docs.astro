@@ -91,7 +91,7 @@ import Icon from '../components/Icon.astro';
         <h2>4. Integrating 3pp with GitHub Actions</h2>
       </div>
       <div class="panel-body">
-        <p>Add the official composite action to your repository's release workflow. Whenever you publish a GitHub Release, it automatically submits the new version to <code>3pp.inled.es</code> and streams the audit progress in your Action logs.</p>
+        <p>Add the official composite action to your repository's release workflow. Whenever you publish a GitHub Release, it automatically submits the new version to the store API (<code>https://pulsar-store.pages.dev</code>, which bypasses the web WAF on <code>3pp.inled.es</code>) and streams the audit progress in your Action logs.</p>
         <h3>Example: Auto-publish on GitHub Release</h3>
         <pre class="docs-pre"><code>name: Release &amp; Publish to 3pp
 on:
@@ -122,7 +122,7 @@ jobs:
       </div>
       <div class="panel-body">
         <h3>Submit an update</h3>
-        <pre class="docs-pre"><code>curl -sS -X POST https://3pp.inled.es/api/submissions \
+        <pre class="docs-pre"><code>curl -sS -X POST https://pulsar-store.pages.dev/api/submissions \
   -H "Authorization: Bearer $PULSAR_3PP_TOKEN" \
   -H "Content-Type: application/json" \
   -d '&#123;
@@ -133,7 +133,7 @@ jobs:
     "notes": "Bug fixes and performance improvements"
   &#125;'</code></pre>
         <h3>Poll submission status</h3>
-        <pre class="docs-pre"><code>curl -sS https://3pp.inled.es/api/submissions/&lt;SUBMISSION_UUID&gt; \
+        <pre class="docs-pre"><code>curl -sS https://pulsar-store.pages.dev/api/submissions/&lt;SUBMISSION_UUID&gt; \
   -H "Authorization: Bearer $PULSAR_3PP_TOKEN"</code></pre>
       </div>
     </article>

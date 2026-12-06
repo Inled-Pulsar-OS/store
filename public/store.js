@@ -206,6 +206,28 @@
     });
   }
 
+  /* ── Hover marquee para textos largos en tarjetas de paquetes ────────── */
+  const updateMarquee = (cell) => {
+    for (const el of cell.querySelectorAll('.cell-name, .cell-sub')) {
+      const overflow = el.scrollWidth - el.clientWidth;
+      if (overflow > 4) {
+        el.style.setProperty('--marquee-shift', `-${overflow + 8}px`);
+        el.classList.add('is-overflowing');
+      } else {
+        el.classList.remove('is-overflowing');
+        el.style.removeProperty('--marquee-shift');
+      }
+    }
+  };
+  document.addEventListener('mouseover', (event) => {
+    const cell = event.target.closest('.cell');
+    if (cell) updateMarquee(cell);
+  });
+  document.addEventListener('focusin', (event) => {
+    const cell = event.target.closest('.cell');
+    if (cell) updateMarquee(cell);
+  });
+
   /* ── Copiar comando ──────────────────────────────────────────────────── */
   const copyText = async (value) => {
     if (navigator.clipboard && window.isSecureContext) {
